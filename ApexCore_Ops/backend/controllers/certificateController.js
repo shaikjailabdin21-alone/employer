@@ -8,19 +8,25 @@ const { logAudit } = require('../services/auditService');
 const { ROLES } = require('../utils/constants');
 const { AppError, sendSuccess, asyncHandler } = require('../utils/responseHandler');
 
-function normalizeSafeUrl(value) {
-  const raw = String(value || '').trim();
-  if (!raw) return '';
-  let parsed;
-  try {
-    parsed = new URL(raw);
-  } catch {
-    throw new AppError('Credential URL must be a valid URL starting with http:// or https://.', 400, 'INVALID_URL');
+function cleanupUploadedFile(file) {
+  if (file?.path && fs.existsSync(file.path)) {
+    fs.unlinkSync(file.path);
   }
-  if (!['http:', 'https:'].includes(parsed.protocol)) {
-    throw new AppError('Credential URL must use http:// or https://.', 400, 'INVALID_URL');
-  }
-  return raw;
+}
+
+function serializeCertificate(cert) {
+  if (!cert) return cert;
+  return {
+    _id: cert._id,
+    user: cert.user,
+    employee: cert.employee,
+    title: cert.title,
+    issuer: cert.issuer,
+    notes: cert.notes || '',
+    file: cert.file || { originalName: '', storedName: '', mimeType: '', sizeBytes: 0 },
+    createdAt: cert.createdAt,
+    updatedAt: cert.updatedAt,
+  };
 }
 
 const listCertificates = asyncHandler(async (req, res) => {
@@ -44,35 +50,28 @@ const listCertificates = asyncHandler(async (req, res) => {
   const certificates = await Certificate.find(filter)
     .populate('employee', 'fullName employeeId designation department employmentStatus')
     .populate('user', 'name email role')
-    .sort({ issueDate: -1, createdAt: -1 })
+    .sort({ createdAt: -1 })
     .lean();
 
-  return sendSuccess(res, { data: { certificates } });
+  return sendSuccess(res, {
+    data: { certificates: certificates.map(serializeCertificate) },
+  });
 });
 
 const createCertificate = asyncHandler(async (req, res) => {
   if (!req.employee) {
-    if (req.file?.path && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+    cleanupUploadedFile(req.file);
     throw new AppError('An employee profile is required to upload certificates.', 400, 'EMPLOYEE_REQUIRED');
   }
 
-  let credentialUrl = '';
-  try {
-    credentialUrl = normalizeSafeUrl(req.body.credentialUrl);
-  } catch (err) {
-    if (req.file?.path && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
-    throw err;
-  }
+  const description = String(req.body.notes ?? req.body.description ?? '').trim();
 
   const certificate = await Certificate.create({
     user: req.user._id,
     employee: req.employee._id,
     title: String(req.body.title || '').trim(),
     issuer: String(req.body.issuer || '').trim(),
-    issueDate: new Date(req.body.issueDate),
-    credentialId: String(req.body.credentialId || '').trim(),
-    credentialUrl,
-    notes: String(req.body.notes || '').trim(),
+    notes: description,
     file: req.file
       ? {
           originalName: req.file.originalname,
@@ -96,7 +95,64 @@ const createCertificate = asyncHandler(async (req, res) => {
   return sendSuccess(res, {
     statusCode: 201,
     message: 'Certificate added successfully.',
-    data: { certificate },
+    data: { certificate: serializeCertificate(certificate.toObject()) },
+  });
+});
+
+const updateCertificate = asyncHandler(async (req, res) => {
+  const cert = await Certificate.findById(req.params.id);
+  if (!cert) {
+    cleanupUploadedFile(req.file);
+    throw new AppError('Certificate not found.', 404, 'NOT_FOUND');
+  }
+
+  const isOwner = String(cert.user) === String(req.user._id);
+  if (!isOwner && req.user.role !== ROLES.ADMIN) {
+    cleanupUploadedFile(req.file);
+    throw new AppError('Only the certificate owner or an Administrator can update this certificate.', 403, 'FORBIDDEN');
+  }
+
+  const before = { title: cert.title, issuer: cert.issuer, hasFile: Boolean(cert.file?.storedName) };
+
+  if (req.body.title !== undefined) cert.title = String(req.body.title).trim();
+  if (req.body.issuer !== undefined) cert.issuer = String(req.body.issuer).trim();
+  if (req.body.notes !== undefined || req.body.description !== undefined) {
+    cert.notes = String(req.body.notes ?? req.body.description ?? '').trim();
+  }
+
+  if (req.file) {
+    const oldStored = cert.file?.storedName;
+    cert.file = {
+      originalName: req.file.originalname,
+      storedName: req.file.filename,
+      mimeType: req.file.mimetype,
+      sizeBytes: req.file.size,
+    };
+    if (oldStored) {
+      const safeBase = path.resolve(config.certificatesDir);
+      const oldPath = path.resolve(config.certificatesDir, path.basename(oldStored));
+      if (oldPath.startsWith(safeBase + path.sep) && fs.existsSync(oldPath)) {
+        fs.unlinkSync(oldPath);
+      }
+    }
+  }
+
+  await cert.save();
+
+  await logAudit({
+    actor: req.user,
+    action: 'CERTIFICATE_UPDATED',
+    resourceType: 'Certificate',
+    resourceId: String(cert._id),
+    description: `${req.user.name} updated certificate "${cert.title}" (${cert.issuer}).`,
+    before,
+    after: { title: cert.title, issuer: cert.issuer, hasFile: Boolean(cert.file?.storedName) },
+    req,
+  });
+
+  return sendSuccess(res, {
+    message: 'Certificate updated successfully.',
+    data: { certificate: serializeCertificate(cert.toObject()) },
   });
 });
 
@@ -143,8 +199,11 @@ const deleteCertificate = asyncHandler(async (req, res) => {
   }
 
   if (cert.file?.storedName) {
+    const safeBase = path.resolve(config.certificatesDir);
     const filePath = path.resolve(config.certificatesDir, path.basename(cert.file.storedName));
-    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+    if (filePath.startsWith(safeBase + path.sep) && fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
+    }
   }
 
   const title = cert.title;
@@ -165,6 +224,7 @@ const deleteCertificate = asyncHandler(async (req, res) => {
 module.exports = {
   listCertificates,
   createCertificate,
+  updateCertificate,
   downloadCertificate,
   deleteCertificate,
 };

@@ -688,6 +688,7 @@ const getDashboardStats = asyncHandler(async (req, res) => {
         .select('name code status projectRole owners progress dueDate')
         .lean(),
       Certificate.find()
+        .select('employee user title issuer notes file createdAt updatedAt')
         .populate('employee', 'fullName employeeId designation')
         .sort({ createdAt: -1 })
         .limit(20)

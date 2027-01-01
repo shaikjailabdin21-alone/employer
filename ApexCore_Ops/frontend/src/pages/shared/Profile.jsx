@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
-import { User, Save, Building2, Network, Calendar, BadgeCheck, KeyRound, ShieldCheck, LogOut, Award, Plus, Download, Trash2, ExternalLink } from 'lucide-react';
+import { User, Save, Building2, Network, Calendar, BadgeCheck, KeyRound, ShieldCheck, LogOut, Award, Plus, Download, Trash2, Edit3 } from 'lucide-react';
 import { employeeService } from '../../services/employeeService';
 import { certificateService } from '../../services/certificateService';
 import { authService } from '../../services/authService';
@@ -39,14 +39,12 @@ export default function Profile() {
 
   const [certs, setCerts] = useState([]);
   const [certOpen, setCertOpen] = useState(false);
+  const [editingCert, setEditingCert] = useState(null);
   const [savingCert, setSavingCert] = useState(false);
   const [certFile, setCertFile] = useState(null);
   const [certForm, setCertForm] = useState({
     title: '',
     issuer: '',
-    issueDate: new Date().toISOString().slice(0, 10),
-    credentialId: '',
-    credentialUrl: '',
     notes: '',
   });
 
@@ -179,23 +177,55 @@ export default function Profile() {
     }
   };
 
-  const handleAddCertificate = async (e) => {
+  const openAddCertificate = () => {
+    setEditingCert(null);
+    setCertFile(null);
+    setCertForm({ title: '', issuer: '', notes: '' });
+    setCertOpen(true);
+  };
+
+  const openEditCertificate = (cert) => {
+    setEditingCert(cert);
+    setCertFile(null);
+    setCertForm({
+      title: cert.title || '',
+      issuer: cert.issuer || '',
+      notes: cert.notes || '',
+    });
+    setCertOpen(true);
+  };
+
+  const closeCertificateModal = () => {
+    setCertOpen(false);
+    setEditingCert(null);
+    setCertFile(null);
+  };
+
+  const handleSaveCertificate = async (e) => {
     e.preventDefault();
+    if (certForm.title.trim().length < 2) {
+      addToast('Certificate Name must be at least 2 characters.', 'error');
+      return;
+    }
+    if (certForm.issuer.trim().length < 2) {
+      addToast('Issued By must be at least 2 characters.', 'error');
+      return;
+    }
     setSavingCert(true);
     try {
       const fd = new FormData();
-      fd.append('title', certForm.title);
-      fd.append('issuer', certForm.issuer);
-      fd.append('issueDate', certForm.issueDate);
-      fd.append('credentialId', certForm.credentialId);
-      fd.append('credentialUrl', certForm.credentialUrl);
-      fd.append('notes', certForm.notes);
+      fd.append('title', certForm.title.trim());
+      fd.append('issuer', certForm.issuer.trim());
+      fd.append('notes', certForm.notes.trim());
       if (certFile) fd.append('file', certFile);
-      await certificateService.create(fd);
-      addToast('Certificate added successfully.', 'success');
-      setCertOpen(false);
-      setCertFile(null);
-      setCertForm({ title: '', issuer: '', issueDate: new Date().toISOString().slice(0, 10), credentialId: '', credentialUrl: '', notes: '' });
+      if (editingCert) {
+        await certificateService.update(editingCert._id, fd);
+        addToast('Certificate updated successfully.', 'success');
+      } else {
+        await certificateService.create(fd);
+        addToast('Certificate added successfully.', 'success');
+      }
+      closeCertificateModal();
       setCerts(await certificateService.list({ scope: 'own' }));
     } catch (err) {
       addToast(getApiErrorMessage(err), 'error');
@@ -259,7 +289,7 @@ export default function Profile() {
                     <div className="card-subtitle">Upload and manage your certifications — visible to you and Administrators</div>
                   </div>
                   {employee && (
-                    <button type="button" className="btn btn-primary btn-sm" onClick={() => setCertOpen(true)}>
+                    <button type="button" className="btn btn-primary btn-sm" onClick={openAddCertificate}>
                       <Plus size={15} /> Add Certificate
                     </button>
                   )}
@@ -278,20 +308,23 @@ export default function Profile() {
                   <div className="activity-list">
                     {certs.map((c) => (
                       <div key={c._id} className="activity-item" style={{ flexWrap: 'wrap', gap: 10 }}>
-                        <div>
+                        <div style={{ flex: 1, minWidth: 200 }}>
                           <div style={{ fontWeight: 700 }}>{c.title}</div>
                           <div className="form-hint">
-                            {c.issuer} · Issued {formatDate(c.issueDate)}
-                            {c.credentialId ? ` · ID: ${c.credentialId}` : ''}
-                            {c.file?.sizeBytes ? ` · ${formatBytes(c.file.sizeBytes)}` : ''}
+                            Issued by {c.issuer}
+                            {c.file?.originalName ? ` · ${c.file.originalName}` : ''}
+                            {c.file?.sizeBytes ? ` (${formatBytes(c.file.sizeBytes)})` : ''}
                           </div>
+                          {c.notes && (
+                            <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: 4, whiteSpace: 'pre-wrap' }}>
+                              {c.notes}
+                            </div>
+                          )}
                         </div>
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                          {c.credentialUrl && (
-                            <a href={c.credentialUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm">
-                              <ExternalLink size={14} /> Verify
-                            </a>
-                          )}
+                          <button type="button" className="btn btn-ghost btn-sm" onClick={() => openEditCertificate(c)} title="Edit certificate">
+                            <Edit3 size={14} /> Edit
+                          </button>
                           {c.file?.storedName && (
                             <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleDownloadCertificate(c)}>
                               <Download size={14} /> Download
@@ -467,39 +500,70 @@ export default function Profile() {
         }}
       </ModuleHub>
 
-      <Modal isOpen={certOpen} onClose={() => setCertOpen(false)} title="Add Certificate" icon={<Award size={18} color="#c084fc" />}>
-        <form onSubmit={handleAddCertificate} className="form-grid">
+      <Modal
+        isOpen={certOpen}
+        onClose={closeCertificateModal}
+        title={editingCert ? 'Edit Certificate' : 'Add Certificate'}
+        icon={<Award size={18} color="#c084fc" />}
+      >
+        <form onSubmit={handleSaveCertificate} className="form-grid form-grid-1">
           <div className="form-group">
-            <label className="form-label">Certificate Title *</label>
-            <input className="form-control" required placeholder="AWS Certified Developer" value={certForm.title} onChange={(e) => setCertForm({ ...certForm, title: e.target.value })} />
+            <label className="form-label" htmlFor="cert-name">Certificate Name *</label>
+            <input
+              id="cert-name"
+              className="form-control"
+              required
+              minLength={2}
+              maxLength={160}
+              placeholder="e.g., AWS Certified Developer"
+              value={certForm.title}
+              onChange={(e) => setCertForm({ ...certForm, title: e.target.value })}
+            />
           </div>
           <div className="form-group">
-            <label className="form-label">Issuing Organization *</label>
-            <input className="form-control" required placeholder="Amazon Web Services" value={certForm.issuer} onChange={(e) => setCertForm({ ...certForm, issuer: e.target.value })} />
+            <label className="form-label" htmlFor="cert-issuer">Issued By *</label>
+            <input
+              id="cert-issuer"
+              className="form-control"
+              required
+              minLength={2}
+              maxLength={140}
+              placeholder="e.g., Amazon Web Services"
+              value={certForm.issuer}
+              onChange={(e) => setCertForm({ ...certForm, issuer: e.target.value })}
+            />
           </div>
           <div className="form-group">
-            <label className="form-label">Issue Date *</label>
-            <input type="date" className="form-control" required value={certForm.issueDate} onChange={(e) => setCertForm({ ...certForm, issueDate: e.target.value })} />
+            <label className="form-label" htmlFor="cert-document">Certificate Document (Optional)</label>
+            <input
+              id="cert-document"
+              type="file"
+              className="form-control"
+              accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx"
+              onChange={(e) => setCertFile(e.target.files?.[0] || null)}
+            />
+            <span className="form-hint">
+              Supported: PDF, PNG, JPG, WEBP, DOC, DOCX · Max 10 MB.
+              {editingCert?.file?.originalName ? ` Current file: ${editingCert.file.originalName} (leave empty to keep).` : ''}
+            </span>
           </div>
           <div className="form-group">
-            <label className="form-label">Credential ID</label>
-            <input className="form-control mono" placeholder="Optional" value={certForm.credentialId} onChange={(e) => setCertForm({ ...certForm, credentialId: e.target.value })} />
+            <label className="form-label" htmlFor="cert-description">Description (Optional)</label>
+            <textarea
+              id="cert-description"
+              className="form-control"
+              rows={3}
+              maxLength={600}
+              placeholder="Brief summary of skills or achievement covered..."
+              value={certForm.notes}
+              onChange={(e) => setCertForm({ ...certForm, notes: e.target.value })}
+            />
           </div>
-          <div className="form-group span-2">
-            <label className="form-label">Credential URL</label>
-            <input type="url" className="form-control" placeholder="https://www.credly.com/..." value={certForm.credentialUrl} onChange={(e) => setCertForm({ ...certForm, credentialUrl: e.target.value })} />
-          </div>
-          <div className="form-group span-2">
-            <label className="form-label">Certificate File (PDF, PNG, JPG, WEBP, DOC, DOCX · max 10 MB)</label>
-            <input type="file" className="form-control" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx" onChange={(e) => setCertFile(e.target.files?.[0] || null)} />
-          </div>
-          <div className="form-group span-2">
-            <label className="form-label">Notes (Optional)</label>
-            <textarea className="form-control" rows={2} value={certForm.notes} onChange={(e) => setCertForm({ ...certForm, notes: e.target.value })} />
-          </div>
-          <div className="form-group span-2" style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 10 }}>
-            <button type="button" className="btn btn-ghost" onClick={() => setCertOpen(false)} disabled={savingCert}>Cancel</button>
-            <button type="submit" className="btn btn-primary" disabled={savingCert}>{savingCert ? 'Uploading...' : 'Save Certificate'}</button>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+            <button type="button" className="btn btn-ghost" onClick={closeCertificateModal} disabled={savingCert}>Cancel</button>
+            <button type="submit" className="btn btn-primary" disabled={savingCert}>
+              {savingCert ? 'Saving...' : editingCert ? 'Update Certificate' : 'Save Certificate'}
+            </button>
           </div>
         </form>
       </Modal>

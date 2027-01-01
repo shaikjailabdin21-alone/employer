@@ -13,7 +13,6 @@ import {
   FileText,
   Award,
   Download,
-  ExternalLink,
   Briefcase,
   CalendarClock,
   UserPlus,
@@ -115,22 +114,29 @@ export default function AdminDashboard() {
     },
     {
       key: 'title',
-      label: 'Certificate',
+      label: 'Certificate Name',
+      render: (c) => <strong>{c.title}</strong>,
+    },
+    {
+      key: 'issuer',
+      label: 'Issued By',
+      render: (c) => c.issuer || '—',
+    },
+    {
+      key: 'notes',
+      label: 'Description',
       render: (c) => (
-        <div>
-          <strong>{c.title}</strong>
-          <div className="form-hint">{c.issuer}</div>
-        </div>
+        <span className="form-hint" style={{ maxWidth: 260, display: 'inline-block' }}>
+          {c.notes || '—'}
+        </span>
       ),
     },
-    { key: 'issueDate', label: 'Issued', render: (c) => formatDate(c.issueDate) },
-    { key: 'credentialId', label: 'Credential ID', render: (c) => <span className="mono">{c.credentialId || '—'}</span> },
     {
       key: 'actions',
-      label: 'Attachment / Link',
+      label: 'Document',
       render: (c) => (
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          {c.file?.storedName && (
+          {c.file?.storedName ? (
             <button
               type="button"
               className="btn btn-secondary btn-sm"
@@ -142,15 +148,11 @@ export default function AdminDashboard() {
                 }
               }}
             >
-              <Download size={13} /> File
+              <Download size={13} /> Download
             </button>
+          ) : (
+            <span className="form-hint">No file</span>
           )}
-          {c.credentialUrl && (
-            <a href={c.credentialUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm">
-              <ExternalLink size={13} /> Verify
-            </a>
-          )}
-          {!c.file?.storedName && !c.credentialUrl && <span className="form-hint">—</span>}
         </div>
       ),
     },

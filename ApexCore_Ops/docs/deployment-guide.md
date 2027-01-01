@@ -54,6 +54,7 @@ Suites included in `backend/tests/`:
 - `notifications.test.js`
 - `security.test.js`
 - `backups.test.js`
+- `certificates.test.js`
 
 *(If running in an offline environment where `mongodb-memory-server` has a cached binary, set `MONGOMS_SYSTEM_BINARY=/path/to/mongod` before running `node --test --test-force-exit ...`.)*
 

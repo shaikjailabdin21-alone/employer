@@ -72,7 +72,7 @@ All permissions are strictly enforced on **backend APIs** — frontend visibilit
 - **Notifications (`/notifications`)**: Refresh button, error/retry handling, per-item marking guards, unread filters, and safe route navigation.
 - **My Profile (`/profile`)**: Unified 3-tab page with error/retry handling and safe certificate download/delete guards:
   1. `Personal Information` (`?tab=personal`)
-  2. `Certificates` (`?tab=certificates`, upload PDF/PNG/JPG/WEBP/DOC/DOCX up to 10 MB)
+  2. `Certificates` (`?tab=certificates`, add/edit/download/delete using 4 fields: **Certificate Name***, **Issued By***, optional **Certificate Document** PDF/PNG/JPG/WEBP/DOC/DOCX max 10 MB, optional **Description**)
   3. `Account Security` (`?tab=security`, password change & sign-out all devices)
   *(Legacy `/account-security` redirects to `/profile?tab=security`; hash bookmarks `#personal-profile`, `#certificates`, `#account-security` are translated automatically.)*
 
@@ -94,7 +94,7 @@ Live MongoDB telemetry (zero hardcoded statistics):
 - **Employee Statistics**: Role-wise members & completed projects table + `Workforce by Role` bar chart
 - **Project Status Overview**: Pie chart + per-status badge legend
 - **Upcoming Weekly Exams** list & **Pending Administrative Actions** (live counts linking to Registration Queue, Employee Requests, Confidential Feedback, and Step-up Security)
-- **Employee Certificates** table with protected download & verify links
+- **Employee Certificates** table (Employee, Certificate Name, Issued By, Description, protected Document download)
 - **Recent Activity & Audit Trail**, **Security Posture**, and **Quick Actions**
 
 ### 5.3 Assessment Management → Marks & Results (`/admin/results`)
@@ -125,7 +125,7 @@ Live MongoDB telemetry (zero hardcoded statistics):
 ## 6. Architecture Summary & Hub Routes
 - Consolidated tabbed hubs remain available alongside the exact routes above: `/admin/people`, `/admin/organization`, `/admin/assessments`, `/admin/support`, `/admin/security-audit`.
 - Shared reusable frontend modules: `ModuleHub.jsx`, `FilterToolbar.jsx`, `useStepUpAction.js`, `Sidebar.jsx`, `DataTable.jsx`, `Modal.jsx`, `StepUpModal.jsx`.
-- Backend comprises **16 Mongoose models**, **16 controllers**, **16 Express routers**, **7 middleware modules**, **6 services**, and **9 automated test suites** (`npm test`).
+- Backend comprises **16 Mongoose models**, **16 controllers**, **16 Express routers**, **7 middleware modules**, **6 services**, and **10 automated test suites** (`npm test`).
 
 ---
 

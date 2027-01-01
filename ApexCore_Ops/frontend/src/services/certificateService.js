@@ -11,6 +11,12 @@ export const certificateService = {
     });
     return data;
   },
+  async update(id, formData) {
+    const { data } = await api.patch(`/certificates/${id}`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return data;
+  },
   async download(id, filename) {
     const response = await api.get(`/certificates/${id}/download`, {
       responseType: 'blob',

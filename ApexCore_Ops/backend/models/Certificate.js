@@ -16,32 +16,17 @@ const certificateSchema = new mongoose.Schema(
     },
     title: {
       type: String,
-      required: [true, 'Certificate title is required'],
+      required: [true, 'Certificate name is required'],
       trim: true,
       maxlength: 160,
     },
     issuer: {
       type: String,
-      required: [true, 'Issuing organization is required'],
+      required: [true, 'Issued by is required'],
       trim: true,
       maxlength: 140,
     },
-    issueDate: {
-      type: Date,
-      required: [true, 'Issue date is required'],
-    },
-    credentialId: {
-      type: String,
-      trim: true,
-      maxlength: 120,
-      default: '',
-    },
-    credentialUrl: {
-      type: String,
-      trim: true,
-      maxlength: 500,
-      default: '',
-    },
+    // Optional description (stored in existing `notes` field to preserve all legacy records)
     notes: {
       type: String,
       trim: true,
@@ -58,7 +43,7 @@ const certificateSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-certificateSchema.index({ user: 1, issueDate: -1 });
+certificateSchema.index({ user: 1, createdAt: -1 });
 certificateSchema.index({ createdAt: -1 });
 
 module.exports = mongoose.model('Certificate', certificateSchema);
