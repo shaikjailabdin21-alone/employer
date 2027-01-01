@@ -8,6 +8,11 @@
 
 ## Summary of Latest Updates
 
+### 0. Complete SMTP & Nodemailer Removal
+- Removed `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM` from `backend/.env`, `backend/.env.example`, and `config/environment.js`.
+- Deleted unused `backend/config/email.js` and `backend/services/emailService.js`, removed `nodemailer` from `backend/package.json`, and dropped unused email calls from `employeeController.js` and `securityController.js` (in-app notifications remain active).
+- Removed the unused SMTP status row/warning banner from `SecuritySettings.jsx` and updated `SecurityAuditHub.jsx` and docs.
+
 ### 1. Portal Audit & Reliability Fixes (Frontend)
 Audited all Auth, Admin, Employee, Shared routes, contexts, services, and responsive styles:
 - **`AdminLogin.jsx`**: Added `mustChangePassword` redirect guard on both auto-redirect and post-login submit so Admin accounts with temporary passwords route directly to `/change-password`.

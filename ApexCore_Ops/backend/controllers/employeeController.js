@@ -15,7 +15,6 @@ const AuditLog = require('../models/AuditLog');
 const Backup = require('../models/Backup');
 const Certificate = require('../models/Certificate');
 const { createTemporaryPasswordBundle } = require('../services/passwordService');
-const { sendRegistrationDecisionEmail } = require('../services/emailService');
 const { createNotification } = require('../services/notificationService');
 const { logAudit } = require('../services/auditService');
 const {
@@ -183,13 +182,6 @@ const approveRegistration = asyncHandler(async (req, res) => {
     link: '/profile',
   });
 
-  const emailResult = await sendRegistrationDecisionEmail({
-    to: user.email,
-    name: user.name,
-    approved: true,
-    employeeId: normalizedEmpId,
-  });
-
   await logAudit({
     actor: req.user,
     action: 'REGISTRATION_APPROVED',
@@ -211,7 +203,7 @@ const approveRegistration = asyncHandler(async (req, res) => {
   return sendSuccess(res, {
     statusCode: 201,
     message: 'Registration approved and employee profile created. Original self-registered password preserved.',
-    data: { employee, user: user.toJSON(), emailSent: emailResult.sent },
+    data: { employee, user: user.toJSON() },
   });
 });
 
@@ -230,13 +222,6 @@ const rejectRegistration = asyncHandler(async (req, res) => {
   user.accountStatus = ACCOUNT_STATUSES.REJECTED;
   user.rejectionReason = String(reason || '').trim();
   await user.save();
-
-  await sendRegistrationDecisionEmail({
-    to: user.email,
-    name: user.name,
-    approved: false,
-    reason: user.rejectionReason,
-  });
 
   await logAudit({
     actor: req.user,

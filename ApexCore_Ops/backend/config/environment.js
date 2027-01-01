@@ -28,14 +28,6 @@ const config = {
   jwtRefreshSecret: resolveSecret('JWT_REFRESH_SECRET'),
   jwtRefreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
   bcryptSaltRounds: Math.min(Math.max(parseInt(process.env.BCRYPT_SALT_ROUNDS, 10) || 12, 4), 14),
-  smtp: {
-    host: (process.env.SMTP_HOST || '').trim(),
-    port: parseInt(process.env.SMTP_PORT, 10) || 587,
-    secure: process.env.SMTP_SECURE === 'true',
-    user: (process.env.SMTP_USER || '').trim(),
-    pass: (process.env.SMTP_PASS || '').trim(),
-    from: process.env.SMTP_FROM || 'FULLNESS LABS – ApexCore Ops <no-reply@fullnesslabs.local>',
-  },
   clientUrl: (process.env.CLIENT_URL || 'http://localhost:5173').trim(),
   backup: {
     encryptionKey: resolveSecret('BACKUP_ENCRYPTION_KEY'),

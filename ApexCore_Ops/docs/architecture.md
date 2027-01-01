@@ -68,12 +68,12 @@ ApexCore_Ops/
 ├── backend/                   Node.js (CommonJS) + Express 4 REST API (http://localhost:5000)
 │   ├── server.js              dotenv load, MongoDB connection, backup scheduler, graceful shutdown
 │   ├── app.js                 Helmet, CORS, rate limit, cookies, API index, 16 mounted route groups
-│   ├── config/                database.js, email.js, environment.js
+│   ├── config/                database.js, environment.js
 │   ├── models/                16 Mongoose schemas (see docs/database-design.md)
 │   ├── controllers/           16 modular controllers matching each resource
 │   ├── routes/                16 Express routers with validation & RBAC middleware
 │   ├── middleware/            auth, role, stepUp, validation, rateLimit, upload, error
-│   ├── services/              audit, backup, email, notification, password, stepUp, token
+│   ├── services/              audit, backup, notification, password, stepUp, token
 │   ├── utils/                 constants.js, generateToken.js, responseHandler.js
 │   ├── scripts/               seed.js (bootstraps initial Owner/Admin account)
 │   ├── tests/                 9 automated test suites + helpers.js

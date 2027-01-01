@@ -5,7 +5,6 @@
 ## Prerequisites
 - **Node.js** 20+ (backend uses CommonJS, frontend uses ESM via Vite 6)
 - **MongoDB** 6+ (local `mongodb://127.0.0.1:27017/apexcore_ops` or **MongoDB Atlas** URI with your server IP whitelisted)
-- **SMTP** credentials (optional — used for registration decision/notification emails; not required for login or registration since OTP is removed)
 
 ## 1. Backend Configuration & Startup
 Copy `backend/.env.example` to `backend/.env` and generate strong unique secrets:
@@ -20,7 +19,6 @@ Key environment variables:
 - `BCRYPT_SALT_ROUNDS=12`
 - `CLIENT_URL=https://ops.yourdomain.com` (comma-separated origins allowed for CORS)
 - `BACKUP_SCHEDULE_ENABLED=true`, `BACKUP_CRON=0 2 * * *`, `BACKUP_MIN_KEEP=3`, `BACKUP_RETENTION_DAYS=30`
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` (optional)
 
 Start commands:
 ```bash
@@ -65,4 +63,4 @@ Suites included in `backend/tests/`:
 - [ ] Configure off-host backup replication and store `BACKUP_ENCRYPTION_KEY` in a secrets manager.
 - [ ] Tighten `PASSWORD_POLICY_REGEX` in `backend/utils/constants.js` if company compliance requires character-class complexity (currently configured for 1–128 chars per user requirement).
 - [ ] Configure individual Admin **Step-up Security** under `/admin/security` immediately after first Admin login.
-- [ ] Verify SMTP status (if used) and Audit Hash Chain integrity in Admin Security Settings & Audit History.
+- [ ] Verify Audit Hash Chain integrity in Admin Security Settings & Audit History.

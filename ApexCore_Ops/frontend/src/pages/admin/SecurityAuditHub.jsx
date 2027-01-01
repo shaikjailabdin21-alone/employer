@@ -12,7 +12,7 @@ export default function SecurityAuditHub() {
         id: 'security',
         label: 'Security Settings',
         icon: ShieldCheck,
-        description: 'Configure your individual Step-up password, inspect SMTP and audit chain integrity, and Owner safeguards.',
+        description: 'Configure your individual Step-up password, inspect audit chain integrity, and Owner safeguards.',
       },
       {
         id: 'audit',

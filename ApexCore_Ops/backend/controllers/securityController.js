@@ -15,14 +15,12 @@ const {
   setOrChangeStepUpPassword,
   verifyStepUpPassword,
 } = require('../services/stepUpService');
-const { verifyEmailConfig } = require('../config/email');
 const { verifyAuditChain, logAudit } = require('../services/auditService');
 const { createBackup } = require('../services/backupService');
 const { AppError, sendSuccess, asyncHandler } = require('../utils/responseHandler');
 
 const getSecurityStatus = asyncHandler(async (req, res) => {
-  const [emailStatus, auditChain, adminsCount, disabledAccounts] = await Promise.all([
-    verifyEmailConfig(),
+  const [auditChain, adminsCount, disabledAccounts] = await Promise.all([
     verifyAuditChain(),
     User.countDocuments({ role: 'admin', isActive: true }),
     User.countDocuments({ isActive: false }),
@@ -32,7 +30,6 @@ const getSecurityStatus = asyncHandler(async (req, res) => {
     data: {
       stepUp: getStepUpStatus(req.user),
       isOwner: Boolean(req.user.isOwner),
-      smtp: emailStatus,
       auditIntegrity: auditChain,
       summary: {
         activeAdmins: adminsCount,

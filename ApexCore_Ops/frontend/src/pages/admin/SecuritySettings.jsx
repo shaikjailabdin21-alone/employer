@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ShieldCheck, Lock, Mail, AlertTriangle } from 'lucide-react';
+import { ShieldCheck, Lock, AlertTriangle } from 'lucide-react';
 import { opsService } from '../../services/opsService';
 import { useAuth } from '../../context/AuthContext';
 import { useNotifications } from '../../context/NotificationContext';
@@ -86,7 +86,7 @@ export default function SecuritySettings({ embedded = false } = {}) {
         <div className="page-header">
           <div>
             <h1 className="page-title">Admin Security Settings</h1>
-            <p className="page-description">Configure your individual Step-up password, inspect SMTP and audit chain integrity, and Owner safeguards.</p>
+            <p className="page-description">Configure your individual Step-up password, inspect audit chain integrity, and Owner safeguards.</p>
           </div>
         </div>
       )}
@@ -147,17 +147,6 @@ export default function SecuritySettings({ embedded = false } = {}) {
                 {status?.auditIntegrity?.valid ? `Verified (${status.auditIntegrity.totalChecked})` : 'Anomaly'}
               </span>
             </div>
-            <div className="activity-item">
-              <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Mail size={15} /> SMTP Email Delivery</span>
-              <span className={`badge ${status?.smtp?.verified ? 'badge-success' : 'badge-warning'}`}>
-                {status?.smtp?.verified ? 'Connected' : status?.smtp?.configured ? 'Error' : 'Not Configured'}
-              </span>
-            </div>
-            {!status?.smtp?.verified && (
-              <div className="alert alert-warning" style={{ marginBottom: 0 }}>
-                <span>{status?.smtp?.reason}</span>
-              </div>
-            )}
             <div className="activity-item">
               <span>Active Admin Accounts</span>
               <strong>{status?.summary?.activeAdmins ?? 0}</strong>

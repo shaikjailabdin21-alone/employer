@@ -116,7 +116,7 @@ Live MongoDB telemetry (zero hardcoded statistics):
 - **Projects (`/admin/projects`)**: Search/status filters, ownership/team roster, self-added metadata display, protected document upload/download/delete (`Step-up` on delete).
 - **Policies (`/admin/policies`)**: Versioned publishing with acknowledgement reset (`Step-up`).
 - **Requests (`/admin/requests`)** & **Confidential Feedback (`/admin/feedback`)**: Search/status filters, restricted confidential feedback visibility.
-- **Security Settings (`/admin/security`)**: Individual Step-up password (5 attempts → 5-min lockout), SMTP & audit integrity status, Owner-only scoped system reset.
+- **Security Settings (`/admin/security`)**: Individual Step-up password (5 attempts → 5-min lockout), audit integrity status, Owner-only scoped system reset.
 - **Audit History (`/admin/audit`)**: Read-only SHA-256 hash-chained log + `Verify Hash Chain`.
 - **Backup & Recovery (`/admin/backups`)**: AES-256-GCM `.enc` backups, tamper detection, retention protection, safe restore (`pre_restore` snapshot + Audit History preservation), minimum-keep delete (`Step-up`).
 
@@ -125,7 +125,7 @@ Live MongoDB telemetry (zero hardcoded statistics):
 ## 6. Architecture Summary & Hub Routes
 - Consolidated tabbed hubs remain available alongside the exact routes above: `/admin/people`, `/admin/organization`, `/admin/assessments`, `/admin/support`, `/admin/security-audit`.
 - Shared reusable frontend modules: `ModuleHub.jsx`, `FilterToolbar.jsx`, `useStepUpAction.js`, `Sidebar.jsx`, `DataTable.jsx`, `Modal.jsx`, `StepUpModal.jsx`.
-- Backend comprises **16 Mongoose models**, **16 controllers**, **16 Express routers**, **7 middleware modules**, **7 services**, and **9 automated test suites** (`npm test`).
+- Backend comprises **16 Mongoose models**, **16 controllers**, **16 Express routers**, **7 middleware modules**, **6 services**, and **9 automated test suites** (`npm test`).
 
 ---
 
