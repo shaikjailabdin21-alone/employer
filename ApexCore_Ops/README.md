@@ -43,8 +43,12 @@ cd ApexCore_Ops/frontend
 npm run build
 ```
 
+## Repository
+- **GitHub**: `https://github.com/shaikjailabdin21-alone/employer.git` (branch: `master`)
+
 ## Documentation
 - [Complete Platform Guide (Employee & Admin)](docs/ApexCore_Ops_Complete_Guide.md)
+- [Changelog & Latest Verification Status](docs/CHANGELOG.md)
 - [Frontend, Backend & System Architecture](docs/architecture.md)
 - [REST API Documentation](docs/api-documentation.md)
 - [MongoDB Database Design](docs/database-design.md)

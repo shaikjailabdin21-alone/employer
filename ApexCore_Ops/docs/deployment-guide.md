@@ -1,5 +1,7 @@
 # Deployment & Verification Guide
 
+**Repository:** `https://github.com/shaikjailabdin21-alone/employer.git` (branch: `master`)
+
 ## Prerequisites
 - **Node.js** 20+ (backend uses CommonJS, frontend uses ESM via Vite 6)
 - **MongoDB** 6+ (local `mongodb://127.0.0.1:27017/apexcore_ops` or **MongoDB Atlas** URI with your server IP whitelisted)

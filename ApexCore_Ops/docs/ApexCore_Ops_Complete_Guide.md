@@ -18,10 +18,14 @@ It centralizes employee onboarding, role-based dashboards, projects, certificate
 | **Database** | MongoDB Atlas / Local MongoDB (`apexcore_ops`) | Configured via `MONGODB_URI` in `backend/.env` |
 
 ### Related Docs
+- [Changelog & Latest Verification Status (`docs/CHANGELOG.md`)](CHANGELOG.md)
 - [Architecture (`docs/architecture.md`)](architecture.md)
 - [REST API Documentation (`docs/api-documentation.md`)](api-documentation.md)
 - [Database Design (`docs/database-design.md`)](database-design.md)
 - [Deployment & Verification Guide (`docs/deployment-guide.md`)](deployment-guide.md)
+
+### Source Repository
+- **GitHub**: `https://github.com/shaikjailabdin21-alone/employer.git` (branch: `master`)
 
 ### Key Portal URLs
 - **Standard Sign In**: `http://localhost:5173/login`
@@ -61,9 +65,12 @@ All permissions are strictly enforced on **backend APIs** — frontend visibilit
 
 - **Register & Auto Sign-In (`/register`)**: Full Name, Email, Job Role (`Designer`/`Developer`/`CO`/`COO`), Password, Confirm Password → auto-assigns unique `FL-xxxx` Employee ID and opens `/employee/dashboard`.
 - **Sidebar** (unchanged): `My Dashboard`, `My Projects`, `Tests & Results`, `Company Policies`, `My Requests`, `Confidential Feedback`, `Notifications`, `My Profile`, `Logout`.
-- **My Projects (`/employee/projects`)**: View assigned projects and click **Add Project** (`POST /api/projects/my`) with Name, Role, Purpose, Technologies, Status, Description, GitHub URL, and Project URL.
+- **My Projects (`/employee/projects`)**: Search/status filters (`FilterToolbar`), view assigned projects with safe download error handling, and click **Add Project** (`POST /api/projects/my`) with Name, Role, Purpose, Technologies, Status, Description, GitHub URL, and Project URL.
 - **Weekly Exams & My Results (`/employee/results`)**: Select subjects/topics (including custom `Other` subject), view **Subject-wise Marks** modal (Max, Obtained, %, Outcome, Remarks, Totals, Grade, Pass/Fail), plus read-only cards for your own recorded **Academy & Startup Interest** and **Visit / Joining Schedule**.
-- **My Profile (`/profile`)**: Unified 3-tab page:
+- **Company Policies (`/employee/policies`)**: Search and acknowledgement-status filter, inline error/retry handling, and versioned acknowledgement confirmation.
+- **My Requests (`/employee/requests`)** & **Confidential Feedback (`/employee/feedback`)**: Double-submit guards, error/retry states, client-side validation matching backend limits, and **View Details** modals to review full submitted text and Admin responses.
+- **Notifications (`/notifications`)**: Refresh button, error/retry handling, per-item marking guards, unread filters, and safe route navigation.
+- **My Profile (`/profile`)**: Unified 3-tab page with error/retry handling and safe certificate download/delete guards:
   1. `Personal Information` (`?tab=personal`)
   2. `Certificates` (`?tab=certificates`, upload PDF/PNG/JPG/WEBP/DOC/DOCX up to 10 MB)
   3. `Account Security` (`?tab=security`, password change & sign-out all devices)
