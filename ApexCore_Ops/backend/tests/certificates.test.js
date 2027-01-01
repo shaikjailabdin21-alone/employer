@@ -7,6 +7,7 @@ const {
   createTestDepartment, createTestAccount, models,
 } = require('./helpers');
 const config = require('../config/environment');
+const Certificate = require('../models/Certificate');
 
 describe('Certificates (4-Field Simplified Schema, Upload Security & RBAC)', () => {
   before(setupTestDB);
@@ -84,7 +85,7 @@ describe('Certificates (4-Field Simplified Schema, Upload Security & RBAC)', () 
     assert.equal((await request(app).get(`/api/certificates/${cert._id}/download`).set('Authorization', `Bearer ${admin.token}`)).status, 200);
 
     // 6. Legacy certificate record (with old fields) remains preserved in DB and renders cleanly via API & Admin Dashboard stats
-    await models.Certificate.collection.insertOne({
+    await Certificate.collection.insertOne({
       user: empA.user._id,
       employee: empA.employee._id,
       title: 'Legacy Cert',
@@ -100,7 +101,7 @@ describe('Certificates (4-Field Simplified Schema, Upload Security & RBAC)', () 
     const listRes = await request(app).get('/api/certificates').set('Authorization', `Bearer ${hr.token}`);
     assert.equal(listRes.status, 200);
     assert.equal(listRes.body.data.certificates.length, 2);
-    const legacyFromDb = await models.Certificate.collection.findOne({ title: 'Legacy Cert' });
+    const legacyFromDb = await Certificate.collection.findOne({ title: 'Legacy Cert' });
     assert.equal(legacyFromDb.credentialId, 'LEG-123'); // raw legacy data untouched!
     const statsRes = await request(app).get('/api/employees/dashboard-stats').set('Authorization', `Bearer ${admin.token}`);
     assert.equal(statsRes.status, 200);
