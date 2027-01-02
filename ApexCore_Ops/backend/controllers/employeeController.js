@@ -14,6 +14,8 @@ const Notification = require('../models/Notification');
 const AuditLog = require('../models/AuditLog');
 const Backup = require('../models/Backup');
 const Certificate = require('../models/Certificate');
+const Attendance = require('../models/Attendance');
+const Task = require('../models/Task');
 const { createTemporaryPasswordBundle } = require('../services/passwordService');
 const { createNotification } = require('../services/notificationService');
 const { logAudit } = require('../services/auditService');
@@ -25,6 +27,7 @@ const {
   ROLES,
   ALL_ROLES,
 } = require('../utils/constants');
+const { isCompanyWideReader, isSelfOnlyRole, getRoleLabel } = require('../utils/permissions');
 const { AppError, sendSuccess, asyncHandler } = require('../utils/responseHandler');
 
 async function detachEmployeeFromTeamAndProjects({ employee, reason, actorId }) {
@@ -253,8 +256,8 @@ const listEmployees = asyncHandler(async (req, res) => {
       { primaryTeam: { $in: teamIds } },
       { _id: { $in: [...memberIds, req.employee._id] } },
     ];
-  } else if (req.user.role === ROLES.EMPLOYEE) {
-    throw new AppError('Employees cannot access company-wide employee records.', 403, 'FORBIDDEN');
+  } else if (isSelfOnlyRole(req.user.role)) {
+    throw new AppError('You cannot access company-wide employee records.', 403, 'FORBIDDEN');
   }
 
   if (view === 'current') {
@@ -352,7 +355,7 @@ const getEmployeeById = asyncHandler(async (req, res) => {
 
   if (!employee) throw new AppError('Employee not found.', 404, 'NOT_FOUND');
 
-  if (req.user.role === ROLES.EMPLOYEE && String(employee.user?._id) !== String(req.user._id)) {
+  if (isSelfOnlyRole(req.user.role) && String(employee.user?._id) !== String(req.user._id)) {
     throw new AppError('You are not authorized to view another employee record.', 403, 'FORBIDDEN');
   }
 
@@ -554,8 +557,13 @@ const updateEmployee = asyncHandler(async (req, res) => {
     if (linkedUser.isOwner && role !== ROLES.ADMIN) {
       throw new AppError('Owner role cannot be downgraded.', 400, 'OWNER_ROLE_LOCKED');
     }
-    linkedUser.role = role;
-    linkedUser.sessionVersion = (linkedUser.sessionVersion || 0) + 1;
+    if (linkedUser.role !== role) {
+      linkedUser.role = role;
+      if (String(linkedUser._id) !== String(req.user._id)) {
+        linkedUser.sessionVersion = (linkedUser.sessionVersion || 0) + 1;
+        linkedUser.refreshTokenHash = null;
+      }
+    }
   }
 
   if (employmentStatus && Object.values(EMPLOYMENT_STATUSES).includes(employmentStatus)) {
@@ -624,11 +632,45 @@ const updateEmployee = asyncHandler(async (req, res) => {
   });
 });
 
+// Executive Leadership directory (CEO, COO, Admin)
+const getLeadership = asyncHandler(async (_req, res) => {
+  const leadershipUsers = await User.find({
+    role: { $in: [ROLES.CEO, ROLES.COO, ROLES.ADMIN, ROLES.HR, ROLES.TEAM_LEADER] },
+    isActive: true,
+    isApproved: true,
+  })
+    .select('name email username role isOwner lastLoginAt')
+    .sort({ role: 1, name: 1 })
+    .lean();
+
+  const employees = await Employee.find({ user: { $in: leadershipUsers.map((u) => u._id) } })
+    .select('user employeeId designation department primaryTeam joiningDate employmentStatus')
+    .populate('department', 'name code')
+    .populate('primaryTeam', 'name code')
+    .lean();
+
+  const empMap = new Map(employees.map((e) => [String(e.user), e]));
+  const leaders = leadershipUsers.map((u) => ({
+    _id: u._id,
+    name: u.name,
+    email: u.email,
+    role: u.role,
+    roleLabel: getRoleLabel(u.role),
+    isOwner: Boolean(u.isOwner),
+    lastLoginAt: u.lastLoginAt || null,
+    employee: empMap.get(String(u._id)) || null,
+  }));
+
+  return sendSuccess(res, { data: { leaders } });
+});
+
 // Separate role-specific real MongoDB analytics endpoint
 const getDashboardStats = asyncHandler(async (req, res) => {
   const role = req.user.role;
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
-  if (role === ROLES.ADMIN || role === ROLES.HR) {
+  if (isCompanyWideReader(role)) {
     const [
       totalMembers,
       activeEmployees,
@@ -646,13 +688,19 @@ const getDashboardStats = asyncHandler(async (req, res) => {
       publishedPolicies,
       auditLogsCount,
       backupsCount,
+      totalTasks,
+      completedTasks,
+      inProgressTasks,
+      todayAttendancePresent,
       deptAgg,
       roleEmployeesAgg,
       projectStatusAgg,
+      taskStatusAgg,
       allProjectsForRoles,
       recentCertificates,
       recentAudit,
       recentProjects,
+      recentTasks,
     ] = await Promise.all([
       User.countDocuments({ isActive: true }),
       Employee.countDocuments({ employmentStatus: { $nin: INACTIVE_EMPLOYMENT_STATUSES } }),
@@ -670,6 +718,10 @@ const getDashboardStats = asyncHandler(async (req, res) => {
       Policy.countDocuments({ status: 'published' }),
       role === ROLES.ADMIN ? AuditLog.countDocuments() : 0,
       role === ROLES.ADMIN ? Backup.countDocuments() : 0,
+      Task.countDocuments(),
+      Task.countDocuments({ status: 'completed' }),
+      Task.countDocuments({ status: { $in: ['in_progress', 'submitted'] } }),
+      Attendance.countDocuments({ date: todayStr, status: { $in: ['present', 'late', 'half_day'] } }),
       Employee.aggregate([
         { $match: { employmentStatus: { $nin: INACTIVE_EMPLOYMENT_STATUSES } } },
         { $group: { _id: '$department', count: { $sum: 1 } } },
@@ -683,6 +735,7 @@ const getDashboardStats = asyncHandler(async (req, res) => {
         { $sort: { count: -1 } },
       ]),
       Project.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
+      Task.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
       Project.find()
         .populate('owners', 'designation fullName employeeId')
         .select('name code status projectRole owners progress dueDate')
@@ -695,9 +748,9 @@ const getDashboardStats = asyncHandler(async (req, res) => {
         .lean(),
       role === ROLES.ADMIN ? AuditLog.find().sort({ timestamp: -1 }).limit(6).select('action actorName resourceType description timestamp status').lean() : [],
       Project.find().sort({ updatedAt: -1 }).limit(5).select('name code status projectRole progress dueDate').lean(),
+      Task.find().sort({ updatedAt: -1 }).limit(8).populate('assignedTo', 'fullName employeeId').select('title category status priority progress dueDate assignedTo').lean(),
     ]);
 
-    // Build unified role summary: members per role + total/completed projects per role
     const roleMap = new Map();
     const ensureRole = (name) => {
       const key = String(name || 'Employee').trim() || 'Employee';
@@ -732,6 +785,9 @@ const getDashboardStats = asyncHandler(async (req, res) => {
       (a, b) => b.members - a.members || b.completedProjects - a.completedProjects
     );
 
+    const completionRate = totalProjects > 0 ? Math.round((completedProjects / totalProjects) * 100) : 0;
+    const taskCompletionRate = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
     return sendSuccess(res, {
       data: {
         role,
@@ -745,6 +801,7 @@ const getDashboardStats = asyncHandler(async (req, res) => {
           totalProjects,
           activeProjects,
           completedProjects,
+          completionRate,
           certificatesCount,
           pendingRequests,
           submittedFeedback,
@@ -752,16 +809,23 @@ const getDashboardStats = asyncHandler(async (req, res) => {
           publishedPolicies,
           auditLogsCount,
           backupsCount,
+          totalTasks,
+          completedTasks,
+          inProgressTasks,
+          taskCompletionRate,
+          todayAttendancePresent,
         },
         roleSummary,
         charts: {
           departmentDistribution: deptAgg,
           roleDistribution: roleEmployeesAgg.map((r) => ({ name: r._id || 'Employee', count: r.count })),
           projectStatuses: projectStatusAgg.map((p) => ({ name: p._id, value: p.count })),
+          taskStatuses: taskStatusAgg.map((t) => ({ name: t._id, value: t.count })),
         },
         recentCertificates,
         recentAudit,
         recentProjects,
+        recentTasks,
       },
     });
   }
@@ -818,21 +882,34 @@ const getDashboardStats = asyncHandler(async (req, res) => {
     : [];
   const allProjIds = [...new Set([...activeMemberships.map((m) => String(m.project)), ...teamProjIds.map(String)])];
 
-  const [myProjects, myResults, publishedPolicies, myAcks, myRequests, myFeedbackCount, unreadNotifications] =
-    await Promise.all([
-      Project.find({ _id: { $in: allProjIds } }).select('name code status progress dueDate priority').lean(),
-      myEmpId
-        ? Result.find({ employee: myEmpId, status: 'published' })
-            .populate('test', 'title weekNumber testDate')
-            .sort({ publishedAt: -1 })
-            .lean()
-        : [],
-      Policy.find({ status: 'published', requiresAcknowledgement: true }).select('_id version').lean(),
-      PolicyAcknowledgement.find({ user: req.user._id }).select('policy policyVersion').lean(),
-      Request.find({ requester: req.user._id }).sort({ createdAt: -1 }).limit(5).select('ticketNumber subject status createdAt').lean(),
-      Feedback.countDocuments({ submittedBy: req.user._id }),
-      Notification.countDocuments({ recipient: req.user._id, isRead: false }),
-    ]);
+  const [
+    myProjects,
+    myResults,
+    publishedPolicies,
+    myAcks,
+    myRequests,
+    myFeedbackCount,
+    unreadNotifications,
+    myTasks,
+    myAttendance,
+    myCertificatesCount,
+  ] = await Promise.all([
+    Project.find({ _id: { $in: allProjIds } }).select('name code status progress dueDate priority githubUrl projectUrl').lean(),
+    myEmpId
+      ? Result.find({ employee: myEmpId, status: 'published' })
+          .populate('test', 'title weekNumber testDate')
+          .sort({ publishedAt: -1 })
+          .lean()
+      : [],
+    Policy.find({ status: 'published', requiresAcknowledgement: true }).select('_id version').lean(),
+    PolicyAcknowledgement.find({ user: req.user._id }).select('policy policyVersion').lean(),
+    Request.find({ requester: req.user._id }).sort({ createdAt: -1 }).limit(5).select('ticketNumber subject status createdAt').lean(),
+    Feedback.countDocuments({ submittedBy: req.user._id }),
+    Notification.countDocuments({ recipient: req.user._id, isRead: false }),
+    Task.find({ assignedToUser: req.user._id }).populate('project', 'name code').sort({ dueDate: 1, createdAt: -1 }).limit(20).lean(),
+    Attendance.find({ user: req.user._id }).sort({ date: -1 }).limit(14).lean(),
+    Certificate.countDocuments({ user: req.user._id }),
+  ]);
 
   const ackSet = new Set(myAcks.map((a) => `${a.policy}:${a.policyVersion}`));
   const pendingPolicies = publishedPolicies.filter((p) => !ackSet.has(`${p._id}:${p.version}`)).length;
@@ -840,6 +917,14 @@ const getDashboardStats = asyncHandler(async (req, res) => {
     myResults.length > 0
       ? Math.round((myResults.reduce((s, r) => s + (r.percentage || 0), 0) / myResults.length) * 10) / 10
       : 0;
+  const todayAttendance = myAttendance.find((a) => a.date === todayStr) || null;
+  const taskStats = {
+    total: myTasks.length,
+    todo: myTasks.filter((t) => t.status === 'todo').length,
+    inProgress: myTasks.filter((t) => t.status === 'in_progress').length,
+    submitted: myTasks.filter((t) => t.status === 'submitted').length,
+    completed: myTasks.filter((t) => t.status === 'completed').length,
+  };
 
   return sendSuccess(res, {
     data: {
@@ -852,7 +937,17 @@ const getDashboardStats = asyncHandler(async (req, res) => {
         openRequests: myRequests.filter((r) => ['pending', 'in_review'].includes(r.status)).length,
         myFeedbackCount,
         unreadNotifications,
+        myCertificatesCount,
+        myTasksTotal: taskStats.total,
+        myTasksCompleted: taskStats.completed,
+        myTasksActive: taskStats.todo + taskStats.inProgress,
+        myTasksSubmitted: taskStats.submitted,
+        presentDaysRecent: myAttendance.filter((a) => ['present', 'late', 'half_day'].includes(a.status)).length,
       },
+      todayAttendance,
+      taskStats,
+      myTasks,
+      myAttendance,
       myProjects,
       myResults: myResults.slice(0, 6),
       myRequests,
@@ -865,6 +960,7 @@ module.exports = {
   approveRegistration,
   rejectRegistration,
   listEmployees,
+  getLeadership,
   getMyProfile,
   updateMyProfile,
   getEmployeeById,

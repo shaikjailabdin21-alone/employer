@@ -5,6 +5,7 @@ const Team = require('../models/Team');
 const { createNotification } = require('../services/notificationService');
 const { logAudit } = require('../services/auditService');
 const { ROLES } = require('../utils/constants');
+const { isCompanyWideReader, isSelfOnlyRole } = require('../utils/permissions');
 const { AppError, sendSuccess, asyncHandler } = require('../utils/responseHandler');
 
 const INTEREST_LEVELS = ['', 'low', 'moderate', 'high', 'very_high'];
@@ -34,10 +35,10 @@ function getEmployeeProjectionForRole(role) {
   if (role === ROLES.ADMIN) {
     return 'fullName employeeId email phone designation department primaryTeam joiningDate employmentStatus resignationDate address skills emergencyContact notes academyStartupInterest visitJoiningSchedule user';
   }
-  if (role === ROLES.HR) {
+  if (role === ROLES.HR || role === ROLES.CEO || role === ROLES.COO) {
     return 'fullName employeeId email phone designation department primaryTeam joiningDate employmentStatus resignationDate address skills emergencyContact academyStartupInterest visitJoiningSchedule user';
   }
-  if (role === ROLES.EMPLOYEE) {
+  if (isSelfOnlyRole(role)) {
     return [
       'fullName employeeId email phone designation department primaryTeam joiningDate employmentStatus skills user',
       'academyStartupInterest.academyInterestPercent academyStartupInterest.startupInterestPercent academyStartupInterest.interestLevel academyStartupInterest.careerPreferences academyStartupInterest.areasOfInterest academyStartupInterest.updatedAt',
@@ -88,7 +89,7 @@ async function buildAuthorizedResultFilter(req) {
   if (resultOutcome === 'pass') filter.passed = true;
   if (resultOutcome === 'fail') filter.passed = false;
 
-  if (req.user.role === ROLES.EMPLOYEE) {
+  if (isSelfOnlyRole(req.user.role)) {
     filter.user = req.user._id;
   } else if (req.user.role === ROLES.TEAM_LEADER) {
     if (!req.employee) return { empty: true };
@@ -104,8 +105,8 @@ async function buildAuthorizedResultFilter(req) {
     filter.employee = employeeId;
   }
 
-  // Optional employee-based filters (department, team, search) for Admin & HR
-  if ((req.user.role === ROLES.ADMIN || req.user.role === ROLES.HR) && (department || team || search)) {
+  // Optional employee-based filters (department, team, search) for Admin, CEO, COO & HR
+  if (isCompanyWideReader(req.user.role) && (department || team || search)) {
     const empFilter = {};
     if (department) empFilter.department = department;
     if (team) empFilter.primaryTeam = team;
@@ -146,7 +147,7 @@ const listResults = asyncHandler(async (req, res) => {
       populate: [
         { path: 'department', select: 'name code' },
         { path: 'primaryTeam', select: 'name code' },
-        ...(req.user.role === ROLES.ADMIN || req.user.role === ROLES.HR
+        ...(isCompanyWideReader(req.user.role)
           ? [{ path: 'user', select: 'username role accountStatus isActive lastLoginAt' }]
           : []),
       ],
@@ -165,12 +166,12 @@ const getEmployeeAssessmentProfile = asyncHandler(async (req, res) => {
     .select(getEmployeeProjectionForRole(req.user.role))
     .populate('department', 'name code')
     .populate('primaryTeam', 'name code teamLeader')
-    .populate(req.user.role === ROLES.ADMIN || req.user.role === ROLES.HR ? { path: 'user', select: 'username role accountStatus isActive lastLoginAt' } : { path: 'user', select: '_id' })
+    .populate(isCompanyWideReader(req.user.role) ? { path: 'user', select: 'username role accountStatus isActive lastLoginAt' } : { path: 'user', select: '_id' })
     .lean();
 
   if (!employee) throw new AppError('Employee not found.', 404, 'EMPLOYEE_NOT_FOUND');
 
-  if (req.user.role === ROLES.EMPLOYEE) {
+  if (isSelfOnlyRole(req.user.role)) {
     if (String(employee.user?._id || employee.user) !== String(req.user._id)) {
       throw new AppError('You are not authorized to view another employee profile.', 403, 'FORBIDDEN');
     }

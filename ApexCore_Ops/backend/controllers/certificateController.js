@@ -6,6 +6,7 @@ const Employee = require('../models/Employee');
 const config = require('../config/environment');
 const { logAudit } = require('../services/auditService');
 const { ROLES } = require('../utils/constants');
+const { isCompanyWideReader, isSelfOnlyRole } = require('../utils/permissions');
 const { AppError, sendSuccess, asyncHandler } = require('../utils/responseHandler');
 
 function cleanupUploadedFile(file) {
@@ -33,7 +34,7 @@ const listCertificates = asyncHandler(async (req, res) => {
   const { scope } = req.query;
   const filter = {};
 
-  if (scope === 'own' || req.user.role === ROLES.EMPLOYEE) {
+  if (scope === 'own' || isSelfOnlyRole(req.user.role)) {
     filter.user = req.user._id;
   } else if (req.user.role === ROLES.TEAM_LEADER) {
     if (!req.employee) return sendSuccess(res, { data: { certificates: [] } });
@@ -161,7 +162,7 @@ const downloadCertificate = asyncHandler(async (req, res) => {
   if (!cert) throw new AppError('Certificate not found.', 404, 'NOT_FOUND');
 
   const isOwner = String(cert.user) === String(req.user._id);
-  const canViewAll = req.user.role === ROLES.ADMIN || req.user.role === ROLES.HR;
+  const canViewAll = isCompanyWideReader(req.user.role);
   let sameTeam = false;
   if (req.user.role === ROLES.TEAM_LEADER && req.employee) {
     const ownerEmp = await Employee.findById(cert.employee).select('primaryTeam').lean();

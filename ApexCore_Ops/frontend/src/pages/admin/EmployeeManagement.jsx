@@ -6,7 +6,7 @@ import { teamService } from '../../services/teamService';
 import { useAuth } from '../../context/AuthContext';
 import { useNotifications } from '../../context/NotificationContext';
 import { getApiErrorMessage } from '../../services/api';
-import { formatDate, getStatusBadgeClass, ROLE_LABELS } from '../../utils/formatters';
+import { formatDate, getStatusBadgeClass, ROLE_LABELS, ALL_ROLE_OPTIONS } from '../../utils/formatters';
 import { useStepUpAction } from '../../hooks/useStepUpAction';
 import DataTable from '../../components/common/DataTable';
 import FilterToolbar from '../../components/common/FilterToolbar';
@@ -259,10 +259,9 @@ export default function EmployeeManagement({
           <div className="form-group">
             <label className="form-label">Role</label>
             <select className="form-control" value={createForm.role} onChange={(e) => setCreateForm({ ...createForm, role: e.target.value })}>
-              <option value="employee">Employee</option>
-              <option value="team_leader">Team Leader</option>
-              <option value="hr">HR (Read-Only)</option>
-              <option value="admin">Admin</option>
+              {ALL_ROLE_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
+              ))}
             </select>
           </div>
           <div className="form-group">
@@ -336,10 +335,9 @@ export default function EmployeeManagement({
           <div className="form-group">
             <label className="form-label">Role</label>
             <select className="form-control" value={editForm.role || 'employee'} onChange={(e) => setEditForm({ ...editForm, role: e.target.value })}>
-              <option value="employee">Employee</option>
-              <option value="team_leader">Team Leader</option>
-              <option value="hr">HR (Read-Only)</option>
-              <option value="admin">Admin</option>
+              {ALL_ROLE_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
+              ))}
             </select>
           </div>
           <div className="form-group">

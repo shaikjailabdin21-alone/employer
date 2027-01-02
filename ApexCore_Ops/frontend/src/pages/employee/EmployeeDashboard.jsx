@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { FolderKanban, Award, FileText, Inbox, MessageSquareLock, ArrowRight, User } from 'lucide-react';
+import { FolderKanban, Award, FileText, Inbox, MessageSquareLock, ArrowRight, User, Clock, CheckSquare } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { employeeService } from '../../services/employeeService';
 import { useAuth } from '../../context/AuthContext';
@@ -133,6 +133,8 @@ export default function EmployeeDashboard() {
             <div className="card-title">My Workspace Shortcuts</div>
           </div>
           <div className="quick-actions-grid">
+            <Link to="/my-attendance" className="quick-action-tile"><Clock size={16} color="#ffffff" /> My Attendance</Link>
+            <Link to="/my-tasks" className="quick-action-tile"><CheckSquare size={16} color="#e5e5e5" /> My Tasks</Link>
             <Link to="/employee/projects" className="quick-action-tile"><FolderKanban size={16} color="#ffffff" /> My Projects</Link>
             <Link to="/employee/results" className="quick-action-tile"><Award size={16} color="#e5e5e5" /> My Results</Link>
             <Link to="/employee/policies" className="quick-action-tile"><FileText size={16} color="#d4d4d4" /> Policies</Link>

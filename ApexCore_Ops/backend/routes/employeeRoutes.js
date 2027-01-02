@@ -2,7 +2,7 @@ const express = require('express');
 const { body } = require('express-validator');
 const employeeController = require('../controllers/employeeController');
 const { requireAuth } = require('../middleware/authMiddleware');
-const { requireRoles } = require('../middleware/roleMiddleware');
+const { requireRoles, requirePermissions } = require('../middleware/roleMiddleware');
 const { requireStepUp } = require('../middleware/stepUpMiddleware');
 const { handleValidation, validateObjectIdParam } = require('../middleware/validationMiddleware');
 const { ROLES } = require('../utils/constants');
@@ -13,6 +13,9 @@ router.use(requireAuth);
 
 // Role-specific live MongoDB analytics dashboard
 router.get('/dashboard-stats', employeeController.getDashboardStats);
+
+// Executive leadership directory (CEO, COO, Admin)
+router.get('/leadership', requirePermissions('leadership:read'), employeeController.getLeadership);
 
 // Self-service profile
 router.get('/me', employeeController.getMyProfile);
@@ -43,7 +46,7 @@ router.post(
 );
 
 // Directory & CRUD
-router.get('/', requireRoles(ROLES.ADMIN, ROLES.HR, ROLES.TEAM_LEADER), employeeController.listEmployees);
+router.get('/', requireRoles(ROLES.ADMIN, ROLES.CEO, ROLES.COO, ROLES.HR, ROLES.TEAM_LEADER), employeeController.listEmployees);
 router.get('/:id', validateObjectIdParam('id'), employeeController.getEmployeeById);
 
 router.post(

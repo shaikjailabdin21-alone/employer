@@ -17,6 +17,9 @@ import {
   CalendarClock,
   UserPlus,
   AlertCircle,
+  CheckSquare,
+  Clock,
+  BarChart3,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -461,11 +464,15 @@ export default function AdminDashboard() {
               <div className="card-title">Quick Actions</div>
             </div>
             <div className="quick-actions-grid">
+              <Link to="/admin/users" className="quick-action-tile"><ShieldCheck size={16} color="#ffffff" /> User Management</Link>
               <Link to="/admin/employees" className="quick-action-tile"><Users size={16} color="#ffffff" /> Employees</Link>
+              <Link to="/admin/tasks" className="quick-action-tile"><CheckSquare size={16} color="#e5e5e5" /> Tasks</Link>
+              <Link to="/admin/attendance" className="quick-action-tile"><Clock size={16} color="#d4d4d4" /> Attendance</Link>
+              <Link to="/admin/certificates" className="quick-action-tile"><Award size={16} color="#e5e5e5" /> Certificates</Link>
+              <Link to="/admin/reports" className="quick-action-tile"><BarChart3 size={16} color="#ffffff" /> Reports</Link>
               <Link to="/admin/projects" className="quick-action-tile"><FolderKanban size={16} color="#e5e5e5" /> Projects</Link>
               <Link to="/admin/results" className="quick-action-tile"><Award size={16} color="#d4d4d4" /> Marks &amp; Results</Link>
               <Link to="/admin/policies" className="quick-action-tile"><FileText size={16} color="#ffffff" /> Policies</Link>
-              <Link to="/admin/requests" className="quick-action-tile"><Inbox size={16} color="#d4d4d4" /> Requests</Link>
               <Link to="/admin/backups" className="quick-action-tile"><DatabaseBackup size={16} color="#e5e5e5" /> Backups</Link>
             </div>
           </div>

@@ -3,6 +3,7 @@ const Employee = require('../models/Employee');
 const { notifyUsers } = require('../services/notificationService');
 const { logAudit } = require('../services/auditService');
 const { ROLES, INACTIVE_EMPLOYMENT_STATUSES } = require('../utils/constants');
+const { isSelfOnlyRole } = require('../utils/permissions');
 const { AppError, sendSuccess, asyncHandler } = require('../utils/responseHandler');
 
 const listTests = asyncHandler(async (req, res) => {
@@ -10,7 +11,7 @@ const listTests = asyncHandler(async (req, res) => {
   const filter = {};
   if (status) filter.status = status;
 
-  if (req.user.role === ROLES.EMPLOYEE) {
+  if (isSelfOnlyRole(req.user.role)) {
     filter.status = { $in: ['published', 'completed'] };
     if (req.employee) {
       filter.$or = [
@@ -39,7 +40,7 @@ const getTestById = asyncHandler(async (req, res) => {
     .lean();
   if (!test) throw new AppError('Test not found.', 404, 'NOT_FOUND');
 
-  if (req.user.role === ROLES.EMPLOYEE && !['published', 'completed'].includes(test.status)) {
+  if (isSelfOnlyRole(req.user.role) && !['published', 'completed'].includes(test.status)) {
     throw new AppError('This test is not published.', 403, 'FORBIDDEN');
   }
   return sendSuccess(res, { data: { test } });

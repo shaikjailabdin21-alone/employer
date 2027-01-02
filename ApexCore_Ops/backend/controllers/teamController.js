@@ -4,6 +4,7 @@ const Department = require('../models/Department');
 const { logAudit } = require('../services/auditService');
 const { createNotification } = require('../services/notificationService');
 const { INACTIVE_EMPLOYMENT_STATUSES, ROLES } = require('../utils/constants');
+const { isSelfOnlyRole } = require('../utils/permissions');
 const { AppError, sendSuccess, asyncHandler } = require('../utils/responseHandler');
 
 async function removeFromCurrentPrimaryTeam(employee, newTeamId, reason) {
@@ -51,7 +52,7 @@ const listTeams = asyncHandler(async (req, res) => {
   if (req.user.role === ROLES.TEAM_LEADER) {
     if (!req.employee) return sendSuccess(res, { data: { teams: [] } });
     filter.$or = [{ teamLeader: req.employee._id }, { _id: req.employee.primaryTeam }];
-  } else if (req.user.role === ROLES.EMPLOYEE) {
+  } else if (isSelfOnlyRole(req.user.role)) {
     if (!req.employee?.primaryTeam) return sendSuccess(res, { data: { teams: [] } });
     filter._id = req.employee.primaryTeam;
   }
@@ -85,7 +86,7 @@ const getTeamById = asyncHandler(async (req, res) => {
       (String(team.teamLeader?._id) === String(req.employee._id) ||
         String(req.employee.primaryTeam) === String(team._id));
     if (!allowed) throw new AppError('Access restricted to your assigned team.', 403, 'FORBIDDEN');
-  } else if (req.user.role === ROLES.EMPLOYEE) {
+  } else if (isSelfOnlyRole(req.user.role)) {
     if (!req.employee?.primaryTeam || String(req.employee.primaryTeam) !== String(team._id)) {
       throw new AppError('Access restricted to your own team.', 403, 'FORBIDDEN');
     }

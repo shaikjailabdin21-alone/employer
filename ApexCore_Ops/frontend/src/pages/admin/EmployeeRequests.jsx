@@ -4,7 +4,7 @@ import { employeeService } from '../../services/employeeService';
 import { teamService } from '../../services/teamService';
 import { useNotifications } from '../../context/NotificationContext';
 import { getApiErrorMessage } from '../../services/api';
-import { formatDate, getStatusBadgeClass } from '../../utils/formatters';
+import { formatDate, getStatusBadgeClass, ALL_ROLE_OPTIONS } from '../../utils/formatters';
 import { useStepUpAction } from '../../hooks/useStepUpAction';
 import DataTable from '../../components/common/DataTable';
 import FilterToolbar from '../../components/common/FilterToolbar';
@@ -226,10 +226,9 @@ export default function EmployeeRequests({
           <div className="form-group">
             <label className="form-label">Assigned Role</label>
             <select className="form-control" value={approveForm.role} onChange={(e) => setApproveForm({ ...approveForm, role: e.target.value })}>
-              <option value="employee">Employee</option>
-              <option value="team_leader">Team Leader</option>
-              <option value="hr">HR (Read-Only)</option>
-              <option value="admin">Admin</option>
+              {ALL_ROLE_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
+              ))}
             </select>
           </div>
           <div className="form-group span-2">

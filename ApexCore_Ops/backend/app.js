@@ -24,6 +24,8 @@ const securityRoutes = require('./routes/securityRoutes');
 const auditRoutes = require('./routes/auditRoutes');
 const backupRoutes = require('./routes/backupRoutes');
 const certificateRoutes = require('./routes/certificateRoutes');
+const attendanceRoutes = require('./routes/attendanceRoutes');
+const taskRoutes = require('./routes/taskRoutes');
 
 const app = express();
 
@@ -88,6 +90,8 @@ function sendApiIndex(_req, res) {
       audit: '/api/audit',
       backups: '/api/backups',
       certificates: '/api/certificates',
+      attendance: '/api/attendance',
+      tasks: '/api/tasks',
     },
     timestamp: new Date().toISOString(),
   });
@@ -126,6 +130,8 @@ app.use('/api/security', securityRoutes);
 app.use('/api/audit', auditRoutes);
 app.use('/api/backups', backupRoutes);
 app.use('/api/certificates', certificateRoutes);
+app.use('/api/attendance', attendanceRoutes);
+app.use('/api/tasks', taskRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

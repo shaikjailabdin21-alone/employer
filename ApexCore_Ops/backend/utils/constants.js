@@ -1,13 +1,19 @@
 const ROLES = Object.freeze({
+  CEO: 'ceo',
+  COO: 'coo',
   ADMIN: 'admin',
+  DESIGNER: 'designer',
+  DEVELOPER: 'developer',
+  EMPLOYEE: 'employee',
+  SUPPORT_STAFF: 'support_staff',
   HR: 'hr',
   TEAM_LEADER: 'team_leader',
-  EMPLOYEE: 'employee',
 });
 
 const ALL_ROLES = Object.values(ROLES);
 
-const REGISTRATION_JOB_ROLES = Object.freeze(['Designer', 'Developer', 'CO', 'COO']);
+// Legacy self-registration job titles captured as Employee.designation (never grants elevated role)
+const REGISTRATION_JOB_ROLES = Object.freeze(['Designer', 'Developer', 'CO', 'COO', 'CEO', 'Support Staff', 'Employee']);
 
 const APPROVAL_STATUSES = Object.freeze({
   PENDING: 'pending',
@@ -47,6 +53,13 @@ const REQUEST_PRIORITIES = Object.freeze(['low', 'medium', 'high', 'urgent']);
 const FEEDBACK_STATUSES = Object.freeze(['submitted', 'reviewed', 'addressed']);
 const FEEDBACK_CATEGORIES = Object.freeze(['workplace', 'management', 'process', 'safety', 'ethics', 'suggestion', 'other']);
 
+const ATTENDANCE_STATUSES = Object.freeze(['present', 'late', 'half_day', 'absent', 'on_leave']);
+const WORK_MODES = Object.freeze(['onsite', 'remote', 'field']);
+
+const TASK_CATEGORIES = Object.freeze(['general', 'design', 'development', 'operations', 'support', 'duty']);
+const TASK_STATUSES = Object.freeze(['todo', 'in_progress', 'submitted', 'completed', 'blocked']);
+const TASK_PRIORITIES = Object.freeze(['low', 'medium', 'high', 'urgent']);
+
 const NOTIFICATION_CATEGORIES = Object.freeze([
   'registration',
   'project',
@@ -59,6 +72,8 @@ const NOTIFICATION_CATEGORIES = Object.freeze([
   'security',
   'system',
   'backup',
+  'attendance',
+  'task',
 ]);
 
 const SENSITIVE_FIELDS = Object.freeze([
@@ -109,6 +124,11 @@ module.exports = {
   REQUEST_PRIORITIES,
   FEEDBACK_STATUSES,
   FEEDBACK_CATEGORIES,
+  ATTENDANCE_STATUSES,
+  WORK_MODES,
+  TASK_CATEGORIES,
+  TASK_STATUSES,
+  TASK_PRIORITIES,
   NOTIFICATION_CATEGORIES,
   SENSITIVE_FIELDS,
   STEP_UP_MAX_ATTEMPTS,

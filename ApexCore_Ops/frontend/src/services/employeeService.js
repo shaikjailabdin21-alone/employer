@@ -5,6 +5,10 @@ export const employeeService = {
     const { data } = await api.get('/employees/dashboard-stats');
     return data.data;
   },
+  async getLeadership() {
+    const { data } = await api.get('/employees/leadership');
+    return data.data.leaders;
+  },
   async list(params = {}) {
     const { data } = await api.get('/employees', { params });
     return data.data.employees;

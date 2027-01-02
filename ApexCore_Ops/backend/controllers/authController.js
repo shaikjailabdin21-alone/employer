@@ -27,6 +27,7 @@ const {
   ROLES,
   REGISTRATION_JOB_ROLES,
 } = require('../utils/constants');
+const { serializeAuthUser } = require('../utils/permissions');
 const { AppError, sendSuccess, asyncHandler } = require('../utils/responseHandler');
 
 /**
@@ -187,7 +188,7 @@ const register = asyncHandler(async (req, res) => {
     statusCode: 201,
     message: 'Account created successfully. Welcome to FULLNESS LABS RECORDS!',
     data: {
-      user: user.toJSON(),
+      user: serializeAuthUser(user),
       employee: populatedEmployee,
       mustChangePassword: false,
       stepUpStatus: null,
@@ -308,7 +309,7 @@ const login = asyncHandler(async (req, res) => {
       ? 'Login successful. You must change your temporary password before continuing.'
       : 'Login successful.',
     data: {
-      user: user.toJSON(),
+      user: serializeAuthUser(user),
       employee: employee || null,
       mustChangePassword: Boolean(user.mustChangePassword),
       stepUpStatus: user.role === ROLES.ADMIN ? getStepUpStatus(user) : null,
@@ -403,7 +404,7 @@ const me = asyncHandler(async (req, res) => {
 
   return sendSuccess(res, {
     data: {
-      user: req.user.toJSON(),
+      user: serializeAuthUser(req.user),
       employee: employee || null,
       unreadNotifications,
       mustChangePassword: Boolean(req.user.mustChangePassword),
@@ -471,7 +472,7 @@ const changePassword = asyncHandler(async (req, res) => {
       ? 'Temporary password replaced successfully. You now have full access.'
       : 'Password updated successfully.',
     data: {
-      user: user.toJSON(),
+      user: serializeAuthUser(user),
       mustChangePassword: false,
       accessToken: newAccess,
     },

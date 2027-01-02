@@ -11,7 +11,7 @@ const router = express.Router();
 router.use(requireAuth);
 
 router.get('/', resultController.listResults);
-router.get('/export', requireRoles(ROLES.ADMIN, ROLES.HR), resultController.exportResultsCsv);
+router.get('/export', requireRoles(ROLES.ADMIN, ROLES.CEO, ROLES.COO, ROLES.HR), resultController.exportResultsCsv);
 router.get(
   '/employee/:employeeId/profile',
   validateObjectIdParam('employeeId'),

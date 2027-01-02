@@ -10,10 +10,11 @@ const config = require('../config/environment');
 const { notifyUsers } = require('../services/notificationService');
 const { logAudit } = require('../services/auditService');
 const { ROLES, INACTIVE_EMPLOYMENT_STATUSES, PROJECT_STATUSES } = require('../utils/constants');
+const { isCompanyWideReader, isSelfOnlyRole } = require('../utils/permissions');
 const { AppError, sendSuccess, asyncHandler } = require('../utils/responseHandler');
 
 async function canAccessProject(user, employee, project) {
-  if (user.role === ROLES.ADMIN || user.role === ROLES.HR) return true;
+  if (isCompanyWideReader(user.role)) return true;
   if (!employee) return false;
 
   const isOwner = (project.owners || []).some((id) => String(id._id || id) === String(employee._id));
@@ -104,7 +105,7 @@ const listProjects = asyncHandler(async (req, res) => {
     ];
   }
 
-  if (req.user.role === ROLES.EMPLOYEE || req.user.role === ROLES.TEAM_LEADER) {
+  if (isSelfOnlyRole(req.user.role) || req.user.role === ROLES.TEAM_LEADER) {
     if (!req.employee) return sendSuccess(res, { data: { projects: [] } });
     const [activeMemberships, ledTeams] = await Promise.all([
       ProjectMembership.find({ employee: req.employee._id, status: 'active' }).select('project').lean(),

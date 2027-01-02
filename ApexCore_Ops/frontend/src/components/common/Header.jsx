@@ -15,10 +15,12 @@ export default function Header({ onMenuToggle }) {
     e.preventDefault();
     const q = searchQuery.trim();
     if (!q) return;
-    if (user?.role === 'admin' || user?.role === 'hr') {
+    if (['admin', 'ceo', 'coo', 'hr'].includes(user?.role)) {
       navigate(`/admin/employees?search=${encodeURIComponent(q)}`);
     } else if (user?.role === 'team_leader') {
       navigate('/team-leader/dashboard');
+    } else if (user?.role === 'support_staff') {
+      navigate('/my-tasks?category=duty');
     } else {
       navigate('/employee/projects');
     }

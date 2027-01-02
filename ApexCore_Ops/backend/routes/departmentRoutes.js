@@ -11,7 +11,7 @@ const router = express.Router();
 
 router.use(requireAuth);
 
-router.get('/', requireRoles(ROLES.ADMIN, ROLES.HR, ROLES.TEAM_LEADER), departmentController.listDepartments);
+router.get('/', requireRoles(ROLES.ADMIN, ROLES.CEO, ROLES.COO, ROLES.HR, ROLES.TEAM_LEADER), departmentController.listDepartments);
 
 router.post(
   '/',
