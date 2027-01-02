@@ -137,7 +137,7 @@ function SubjectScoresTable({ scores = [], totalObtained = 0, totalMax = 0, perc
           })}
         </tbody>
         <tfoot>
-          <tr style={{ background: 'rgba(14, 30, 66, 0.7)', fontWeight: 700 }}>
+          <tr style={{ background: 'rgba(255, 255, 255, 0.08)', fontWeight: 700 }}>
             <td>Total / Overall</td>
             <td className="tabular">{totalMax}</td>
             <td className="tabular">{totalObtained}</td>
@@ -851,7 +851,7 @@ export default function Results({
         onClose={() => setDetailState(null)}
         title={`${detailEmp?.fullName || 'Employee'} (${detailEmp?.employeeId || '—'})`}
         size="lg"
-        icon={<User size={18} color="#22d3ee" />}
+        icon={<User size={18} color="#ffffff" />}
       >
         {detailLoading ? (
           <Loader label="Loading complete details..." />
@@ -1009,7 +1009,7 @@ export default function Results({
                   <div className="activity-item" style={{ flexDirection: 'column', gap: 8, alignItems: 'stretch' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600 }}>
-                        <GraduationCap size={17} color="#22d3ee" /> Interest in Academy
+                        <GraduationCap size={17} color="#ffffff" /> Interest in Academy
                       </span>
                       <strong style={{ color: 'var(--accent-cyan)' }}>
                         {hasAcademyPct ? `${detailInterest.academyInterestPercent}%` : 'Not recorded'}
@@ -1023,14 +1023,14 @@ export default function Results({
                   <div className="activity-item" style={{ flexDirection: 'column', gap: 8, alignItems: 'stretch' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600 }}>
-                        <Rocket size={17} color="#a855f7" /> Interest in Startup
+                        <Rocket size={17} color="#e5e5e5" /> Interest in Startup
                       </span>
-                      <strong style={{ color: '#c084fc' }}>
+                      <strong style={{ color: '#e5e5e5' }}>
                         {hasStartupPct ? `${detailInterest.startupInterestPercent}%` : 'Not recorded'}
                       </strong>
                     </div>
                     <div className="progress-track">
-                      <div className="progress-fill" style={{ width: `${hasStartupPct ? detailInterest.startupInterestPercent : 0}%`, background: 'linear-gradient(90deg, #8b5cf6, #ec4899)' }} />
+                      <div className="progress-fill" style={{ width: `${hasStartupPct ? detailInterest.startupInterestPercent : 0}%`, background: 'linear-gradient(90deg, #a3a3a3, #ffffff)' }} />
                     </div>
                   </div>
                 </div>
@@ -1118,7 +1118,7 @@ export default function Results({
         onClose={() => setMarksModalOpen(false)}
         title="Enter & Update Subject-wise Marks"
         size="lg"
-        icon={<Award size={18} color="#a855f7" />}
+        icon={<Award size={18} color="#e5e5e5" />}
       >
         <form onSubmit={handleSaveMarks} className="form-grid">
           <div className="form-group">
@@ -1171,7 +1171,7 @@ export default function Results({
                     </div>
                     <input className="form-control" style={{ maxWidth: 150 }} placeholder="Topic" value={s.topic} onChange={(e) => setScores((p) => p.map((x, i) => (i === idx ? { ...x, topic: e.target.value } : x)))} />
                     <input type="number" min={0} max={s.maxMarks} step="any" className="form-control" style={{ maxWidth: 96 }} value={s.marksObtained} onChange={(e) => setScores((p) => p.map((x, i) => (i === idx ? { ...x, marksObtained: Number(e.target.value) } : x)))} />
-                    <div style={{ minWidth: 86, fontSize: '0.8rem', fontWeight: 700, color: subPass ? '#6ee7b7' : '#fda4af' }}>
+                    <div style={{ minWidth: 86, fontSize: '0.8rem', fontWeight: 700, color: subPass ? '#ffffff' : '#a3a3a3' }}>
                       {subPct}% {subPass ? <CheckCircle2 size={13} style={{ verticalAlign: 'middle' }} /> : <XCircle size={13} style={{ verticalAlign: 'middle' }} />}
                     </div>
                     <input className="form-control" style={{ flex: 1, minWidth: 120 }} placeholder="Remarks" value={s.remarks} onChange={(e) => setScores((p) => p.map((x, i) => (i === idx ? { ...x, remarks: e.target.value } : x)))} />
@@ -1181,7 +1181,7 @@ export default function Results({
             </div>
 
             {scores.length > 0 && (
-              <div className="activity-item" style={{ marginTop: 12, justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, borderColor: 'rgba(34,211,238,0.4)' }}>
+              <div className="activity-item" style={{ marginTop: 12, justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, borderColor: 'rgba(255,255,255,0.36)' }}>
                 <div><strong>Total:</strong> <span className="tabular">{liveTotals.obtained} / {liveTotals.max}</span></div>
                 <div><strong>Overall:</strong> <span style={{ color: 'var(--accent-cyan)', fontWeight: 700 }}>{liveTotals.percentage}%</span></div>
                 <span className="badge badge-purple">Grade {liveTotals.grade}</span>
@@ -1217,7 +1217,7 @@ export default function Results({
         onClose={() => setProfileModalOpen(false)}
         title="Academy/Startup Interest & Visit/Joining Schedule"
         size="lg"
-        icon={<Sparkles size={18} color="#22d3ee" />}
+        icon={<Sparkles size={18} color="#ffffff" />}
       >
         <form onSubmit={handleSaveProfile} className="form-grid">
           <div className="form-group span-2">
@@ -1280,7 +1280,7 @@ export default function Results({
           </div>
 
           <div className="form-group span-2" style={{ paddingTop: 6, borderTop: '1px solid var(--border-subtle)' }}>
-            <strong style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#c084fc' }}>
+            <strong style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#e5e5e5' }}>
               <Calendar size={16} /> Visit / Joining Schedule
             </strong>
           </div>

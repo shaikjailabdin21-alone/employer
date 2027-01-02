@@ -154,7 +154,7 @@ export default function MyProjects() {
         <Loader label="Loading your projects..." />
       ) : loadError && projects.length === 0 ? (
         <div className="glass-card empty-state">
-          <AlertCircle size={36} color="#fb7185" opacity={0.7} />
+          <AlertCircle size={36} color="#ffffff" opacity={0.75} />
           <div style={{ fontWeight: 600 }}>Could not load projects</div>
           <button type="button" className="btn btn-secondary btn-sm" onClick={load}>Try Again</button>
         </div>
@@ -174,7 +174,7 @@ export default function MyProjects() {
             <div key={p._id} className="glass-card">
               <div className="card-header">
                 <div>
-                  <div className="card-title"><FolderKanban size={18} color="#22d3ee" /> {p.name}</div>
+                  <div className="card-title"><FolderKanban size={18} color="#ffffff" /> {p.name}</div>
                   <div className="card-subtitle mono">
                     {p.code}{p.projectRole ? ` · Role: ${p.projectRole}` : ''}{p.dueDate ? ` · Due ${formatDate(p.dueDate)}` : ''}
                   </div>
@@ -234,7 +234,7 @@ export default function MyProjects() {
         onClose={() => setCreateOpen(false)}
         title="Add Project"
         size="lg"
-        icon={<FolderKanban size={18} color="#22d3ee" />}
+        icon={<FolderKanban size={18} color="#ffffff" />}
       >
         <form onSubmit={handleCreate} className="form-grid">
           <div className="form-group">
@@ -243,7 +243,7 @@ export default function MyProjects() {
               id="mp-name"
               className="form-control"
               required
-              placeholder="ApexCore Portal Redesign"
+              placeholder="Records Portal Redesign"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             />

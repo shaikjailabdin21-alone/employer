@@ -42,7 +42,7 @@ async function startServer() {
 
     const server = app.listen(config.port, () => {
       console.log('====================================================');
-      console.log('  FULLNESS LABS – ApexCore Ops API Server');
+      console.log('  FULLNESS LABS – Records Ops API Server');
       console.log('  "One Platform. Complete Control."');
       console.log(`  Environment : ${config.nodeEnv}`);
       console.log(`  Listening   : http://localhost:${config.port}`);

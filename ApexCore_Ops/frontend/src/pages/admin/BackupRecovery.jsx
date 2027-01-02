@@ -86,7 +86,7 @@ export default function BackupRecovery({ embedded = false } = {}) {
               }, 'toggle backup retention protection')
             }
           >
-            {b.retentionProtected ? <Lock size={14} color="#34d399" /> : <Unlock size={14} />}
+            {b.retentionProtected ? <Lock size={14} color="#ffffff" /> : <Unlock size={14} />}
           </button>
           <button
             type="button"

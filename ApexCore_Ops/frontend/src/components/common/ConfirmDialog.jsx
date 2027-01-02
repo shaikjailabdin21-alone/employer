@@ -17,7 +17,7 @@ export default function ConfirmDialog({
       onClose={onClose}
       title={title}
       size="sm"
-      icon={<AlertTriangle size={18} color={danger ? '#fb7185' : '#fbbf24'} />}
+      icon={<AlertTriangle size={18} color={danger ? '#ffffff' : '#d4d4d4'} />}
       footer={
         <>
           <button type="button" className="btn btn-ghost" onClick={onClose} disabled={loading}>

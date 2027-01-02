@@ -185,7 +185,7 @@ const register = asyncHandler(async (req, res) => {
 
   return sendSuccess(res, {
     statusCode: 201,
-    message: 'Account created successfully. Welcome to ApexCore Ops!',
+    message: 'Account created successfully. Welcome to Records Ops!',
     data: {
       user: user.toJSON(),
       employee: populatedEmployee,

@@ -44,9 +44,9 @@ export function NotificationProvider({ children }) {
       <div className="toast-stack" aria-live="polite">
         {toasts.map((t) => (
           <div key={t.id} className={`toast ${t.type}`}>
-            {t.type === 'success' && <CheckCircle2 size={18} color="#34d399" />}
-            {t.type === 'error' && <AlertCircle size={18} color="#fb7185" />}
-            {t.type === 'info' && <Info size={18} color="#38bdf8" />}
+            {t.type === 'success' && <CheckCircle2 size={18} color="#ffffff" />}
+            {t.type === 'error' && <AlertCircle size={18} color="#ffffff" />}
+            {t.type === 'info' && <Info size={18} color="#d4d4d4" />}
             <span>{t.message}</span>
           </div>
         ))}

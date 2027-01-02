@@ -285,7 +285,7 @@ export default function Profile() {
               <div className="glass-card">
                 <div className="card-header">
                   <div>
-                    <div className="card-title"><Award size={18} color="#c084fc" /> My Certificates</div>
+                    <div className="card-title"><Award size={18} color="#e5e5e5" /> My Certificates</div>
                     <div className="card-subtitle">Upload and manage your certifications — visible to you and Administrators</div>
                   </div>
                   {employee && (
@@ -347,7 +347,7 @@ export default function Profile() {
               <div className="grid-2">
                 <div className="glass-card">
                   <div className="card-header">
-                    <div className="card-title"><KeyRound size={18} color="#22d3ee" /> Change Login Password</div>
+                    <div className="card-title"><KeyRound size={18} color="#ffffff" /> Change Login Password</div>
                   </div>
                   <form onSubmit={handleChangePassword} className="form-grid form-grid-1">
                     <div className="form-group">
@@ -371,7 +371,7 @@ export default function Profile() {
 
                 <div className="glass-card">
                   <div className="card-header">
-                    <div className="card-title"><ShieldCheck size={18} color="#34d399" /> Session Status</div>
+                    <div className="card-title"><ShieldCheck size={18} color="#ffffff" /> Session Status</div>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                     <div className="activity-item">
@@ -405,7 +405,7 @@ export default function Profile() {
             <div className="grid-asymmetric">
               <div className="glass-card">
                 <div className="card-header">
-                  <div className="card-title"><User size={18} color="#22d3ee" /> Identity &amp; Placement</div>
+                  <div className="card-title"><User size={18} color="#ffffff" /> Identity &amp; Placement</div>
                   <span className={getStatusBadgeClass(employee?.employmentStatus || 'active')}>
                     {employee?.employmentStatus || 'Active'}
                   </span>
@@ -418,19 +418,19 @@ export default function Profile() {
                   <div><div className="form-hint">Access Role</div><div><span className="badge badge-purple">{ROLE_LABELS[user?.role] || user?.role}</span></div></div>
                   <div><div className="form-hint">Designation / Role</div><div>{employee?.designation || '—'}</div></div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Building2 size={16} color="#38bdf8" />
+                    <Building2 size={16} color="#e5e5e5" />
                     <div><div className="form-hint">Department</div><div>{employee?.department?.name || '—'}</div></div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Network size={16} color="#a855f7" />
+                    <Network size={16} color="#d4d4d4" />
                     <div><div className="form-hint">Primary Team</div><div>{employee?.primaryTeam?.name || 'Unassigned'}</div></div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Calendar size={16} color="#34d399" />
+                    <Calendar size={16} color="#ffffff" />
                     <div><div className="form-hint">Joining Date</div><div>{formatDate(employee?.joiningDate)}</div></div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <BadgeCheck size={16} color="#34d399" />
+                    <BadgeCheck size={16} color="#ffffff" />
                     <div><div className="form-hint">Last Login</div><div>{formatDate(user?.lastLoginAt, true)}</div></div>
                   </div>
                 </div>
@@ -504,7 +504,7 @@ export default function Profile() {
         isOpen={certOpen}
         onClose={closeCertificateModal}
         title={editingCert ? 'Edit Certificate' : 'Add Certificate'}
-        icon={<Award size={18} color="#c084fc" />}
+        icon={<Award size={18} color="#e5e5e5" />}
       >
         <form onSubmit={handleSaveCertificate} className="form-grid form-grid-1">
           <div className="form-group">

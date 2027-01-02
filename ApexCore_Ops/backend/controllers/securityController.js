@@ -97,8 +97,8 @@ const verifyStepUp = asyncHandler(async (req, res) => {
  */
 const systemReset = asyncHandler(async (req, res) => {
   const { modules = [], confirmPhrase } = req.body;
-  if (confirmPhrase !== 'RESET APEXCORE') {
-    throw new AppError('Please type "RESET APEXCORE" exactly to confirm this high-impact operation.', 400, 'CONFIRMATION_REQUIRED');
+  if (confirmPhrase !== 'RESET RECORDS') {
+    throw new AppError('Please type "RESET RECORDS" exactly to confirm this high-impact operation.', 400, 'CONFIRMATION_REQUIRED');
   }
 
   const safetyBackup = await createBackup({

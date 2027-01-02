@@ -1,4 +1,4 @@
-export default function Loader({ label = 'Loading ApexCore Ops...' }) {
+export default function Loader({ label = 'Loading Records Ops...' }) {
   return (
     <div className="loader-wrap">
       <div className="spinner" />

@@ -94,7 +94,7 @@ export default function SecuritySettings({ embedded = false } = {}) {
       <div className="grid-2">
         <div className="glass-card">
           <div className="card-header">
-            <div className="card-title"><Lock size={18} color="#22d3ee" /> {status?.stepUp?.configured ? 'Rotate Step-up Password' : 'Configure Step-up Password'}</div>
+            <div className="card-title"><Lock size={18} color="#ffffff" /> {status?.stepUp?.configured ? 'Rotate Step-up Password' : 'Configure Step-up Password'}</div>
             <span className={`badge ${status?.stepUp?.configured ? 'badge-success' : 'badge-warning'}`}>
               {status?.stepUp?.configured ? 'Active' : 'Not Set'}
             </span>
@@ -130,7 +130,7 @@ export default function SecuritySettings({ embedded = false } = {}) {
 
         <div className="glass-card">
           <div className="card-header">
-            <div className="card-title"><ShieldCheck size={18} color="#34d399" /> Platform Security Status</div>
+            <div className="card-title"><ShieldCheck size={18} color="#ffffff" /> Platform Security Status</div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div className="activity-item">
@@ -160,9 +160,9 @@ export default function SecuritySettings({ embedded = false } = {}) {
       </div>
 
       {user?.isOwner && (
-        <div className="glass-card" style={{ borderColor: 'rgba(244,63,94,0.38)' }}>
+        <div className="glass-card" style={{ borderColor: 'rgba(255,255,255,0.45)' }}>
           <div className="card-header">
-            <div className="card-title"><AlertTriangle size={18} color="#fb7185" /> Owner-Only Scoped System Reset</div>
+            <div className="card-title"><AlertTriangle size={18} color="#ffffff" /> Owner-Only Scoped System Reset</div>
             <span className="badge badge-danger">Owner Safeguard</span>
           </div>
           <p className="form-hint" style={{ marginBottom: 14 }}>
@@ -177,11 +177,11 @@ export default function SecuritySettings({ embedded = false } = {}) {
             ))}
           </div>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-            <input className="form-control mono" style={{ maxWidth: 280 }} placeholder='Type "RESET APEXCORE"' value={confirmPhrase} onChange={(e) => setConfirmPhrase(e.target.value)} />
+            <input className="form-control mono" style={{ maxWidth: 280 }} placeholder='Type "RESET RECORDS"' value={confirmPhrase} onChange={(e) => setConfirmPhrase(e.target.value)} />
             <button
               type="button"
               className="btn btn-danger"
-              disabled={resetModules.length === 0 || confirmPhrase !== 'RESET APEXCORE'}
+              disabled={resetModules.length === 0 || confirmPhrase !== 'RESET RECORDS'}
               onClick={() => stepUp.requestStepUp(executeReset, 'execute Owner scoped system reset')}
             >
               Execute Scoped Reset

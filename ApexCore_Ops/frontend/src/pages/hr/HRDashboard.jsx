@@ -81,7 +81,7 @@ export default function HRDashboard() {
       <div className="grid-asymmetric">
         <div className="glass-card">
           <div className="card-header">
-            <div className="card-title"><Building2 size={18} color="#22d3ee" /> Headcount by Department</div>
+            <div className="card-title"><Building2 size={18} color="#ffffff" /> Headcount by Department</div>
           </div>
           {deptData.length === 0 ? (
             <div className="empty-state">No department headcount records yet.</div>
@@ -89,11 +89,11 @@ export default function HRDashboard() {
             <div style={{ width: '100%', height: 260 }}>
               <ResponsiveContainer>
                 <BarChart data={deptData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(99,140,230,0.12)" />
-                  <XAxis dataKey="name" stroke="#9fb2d9" fontSize={12} />
-                  <YAxis allowDecimals={false} stroke="#9fb2d9" fontSize={12} />
-                  <Tooltip contentStyle={{ background: '#0b1530', border: '1px solid #38bdf8', borderRadius: 10 }} />
-                  <Bar dataKey="count" fill="#8b5cf6" radius={[6, 6, 0, 0]} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.12)" />
+                  <XAxis dataKey="name" stroke="#a3a3a3" fontSize={12} />
+                  <YAxis allowDecimals={false} stroke="#a3a3a3" fontSize={12} />
+                  <Tooltip contentStyle={{ background: '#0a0a0a', border: '1px solid rgba(255,255,255,0.38)', borderRadius: 10, color: '#ffffff' }} />
+                  <Bar dataKey="count" fill="#e5e5e5" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -105,12 +105,12 @@ export default function HRDashboard() {
             <div className="card-title">HR Views &amp; Self-Service</div>
           </div>
           <div className="quick-actions-grid">
-            <Link to="/admin/people?tab=employees" className="quick-action-tile"><Users size={16} color="#22d3ee" /> Directory</Link>
-            <Link to="/admin/organization?tab=departments" className="quick-action-tile"><Building2 size={16} color="#a855f7" /> Departments</Link>
-            <Link to="/admin/organization?tab=teams" className="quick-action-tile"><Network size={16} color="#34d399" /> Teams</Link>
-            <Link to="/admin/projects" className="quick-action-tile"><FolderKanban size={16} color="#60a5fa" /> Projects</Link>
-            <Link to="/employee/requests" className="quick-action-tile"><Inbox size={16} color="#fbbf24" /> My Requests</Link>
-            <Link to="/employee/feedback" className="quick-action-tile"><MessageSquareLock size={16} color="#fb7185" /> My Feedback</Link>
+            <Link to="/admin/people?tab=employees" className="quick-action-tile"><Users size={16} color="#ffffff" /> Directory</Link>
+            <Link to="/admin/organization?tab=departments" className="quick-action-tile"><Building2 size={16} color="#e5e5e5" /> Departments</Link>
+            <Link to="/admin/organization?tab=teams" className="quick-action-tile"><Network size={16} color="#d4d4d4" /> Teams</Link>
+            <Link to="/admin/projects" className="quick-action-tile"><FolderKanban size={16} color="#ffffff" /> Projects</Link>
+            <Link to="/employee/requests" className="quick-action-tile"><Inbox size={16} color="#e5e5e5" /> My Requests</Link>
+            <Link to="/employee/feedback" className="quick-action-tile"><MessageSquareLock size={16} color="#d4d4d4" /> My Feedback</Link>
           </div>
         </div>
       </div>

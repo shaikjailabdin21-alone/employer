@@ -286,7 +286,7 @@ export default function EmployeeManagement({
         onClose={() => setTempCred(null)}
         title="One-Time Temporary Password"
         size="sm"
-        icon={<KeyRound size={18} color="#34d399" />}
+        icon={<KeyRound size={18} color="#ffffff" />}
       >
         <div className="alert alert-warning">
           <CheckCircle2 size={16} />

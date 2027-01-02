@@ -98,14 +98,14 @@ describe('Step-up Security, Audit Immutability, Policy Versioning & Owner Safegu
       .post('/api/security/system-reset')
       .set('Authorization', `Bearer ${ordinaryAdmin.token}`)
       .set('X-Step-Up-Password', ordinaryAdmin.stepUpPassword)
-      .send({ modules: ['notifications'], confirmPhrase: 'RESET APEXCORE' });
+      .send({ modules: ['notifications'], confirmPhrase: 'RESET RECORDS' });
     assert.equal(blockedReset.status, 403);
 
     const ownerReset = await request(app)
       .post('/api/security/system-reset')
       .set('Authorization', `Bearer ${admin.token}`)
       .set('X-Step-Up-Password', admin.stepUpPassword)
-      .send({ modules: ['notifications'], confirmPhrase: 'RESET APEXCORE' });
+      .send({ modules: ['notifications'], confirmPhrase: 'RESET RECORDS' });
     assert.equal(ownerReset.status, 200);
     assert.equal(ownerReset.body.data.auditHistoryPreserved, true);
     assert.ok((await models.AuditLog.countDocuments()) >= countBefore);

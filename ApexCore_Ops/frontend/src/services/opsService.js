@@ -42,7 +42,7 @@ export const opsService = {
     const url = window.URL.createObjectURL(new Blob([response.data], { type: 'text/csv;charset=utf-8;' }));
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', 'apexcore-marks-results.csv');
+    link.setAttribute('download', 'records-marks-results.csv');
     document.body.appendChild(link);
     link.click();
     link.remove();

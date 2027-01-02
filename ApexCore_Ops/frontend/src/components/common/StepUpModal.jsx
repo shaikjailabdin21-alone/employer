@@ -66,7 +66,7 @@ export default function StepUpModal({
       onClose={onClose}
       title="Admin Step-up Security"
       size="sm"
-      icon={<ShieldAlert size={19} color="#22d3ee" />}
+      icon={<ShieldAlert size={19} color="#ffffff" />}
     >
       <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginBottom: 16 }}>
         Enter your individual <strong style={{ color: 'var(--text-primary)' }}>Step-up password</strong> to{' '}

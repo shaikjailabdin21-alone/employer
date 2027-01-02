@@ -134,7 +134,7 @@ export default function MyResults() {
         <>
           <div className="glass-card" style={{ marginBottom: 18 }}>
             <div className="card-header">
-              <div className="card-title"><CheckSquare size={18} color="#22d3ee" /> Published Weekly Exams</div>
+              <div className="card-title"><CheckSquare size={18} color="#ffffff" /> Published Weekly Exams</div>
             </div>
             {tests.length === 0 ? (
               <div className="form-hint">No published weekly exams assigned to you right now.</div>
@@ -160,7 +160,7 @@ export default function MyResults() {
 
           <div className="glass-card" style={{ marginBottom: myProfile ? 18 : 0 }}>
             <div className="card-header">
-              <div className="card-title"><Award size={18} color="#a855f7" /> My Result History</div>
+              <div className="card-title"><Award size={18} color="#e5e5e5" /> My Result History</div>
             </div>
             <DataTable columns={columns} data={results} emptyTitle="No exam results yet" />
           </div>
@@ -169,7 +169,7 @@ export default function MyResults() {
             <div className="grid-2">
               <div className="glass-card">
                 <div className="card-header">
-                  <div className="card-title"><GraduationCap size={18} color="#22d3ee" /> My Academy &amp; Startup Interest</div>
+                  <div className="card-title"><GraduationCap size={18} color="#ffffff" /> My Academy &amp; Startup Interest</div>
                 </div>
                 {!hasAcademy && !hasStartup && !myInterest.interestLevel && !myInterest.careerPreferences ? (
                   <div className="form-hint">Not recorded by Administrator yet.</div>
@@ -181,7 +181,7 @@ export default function MyResults() {
                     </div>
                     <div className="activity-item">
                       <span><Rocket size={14} style={{ verticalAlign: 'middle' }} /> Startup Interest</span>
-                      <strong style={{ color: '#c084fc' }}>{hasStartup ? `${myInterest.startupInterestPercent}%` : 'Not recorded'}</strong>
+                      <strong style={{ color: '#e5e5e5' }}>{hasStartup ? `${myInterest.startupInterestPercent}%` : 'Not recorded'}</strong>
                     </div>
                     <div className="activity-item">
                       <span>Interest Level</span>
@@ -204,7 +204,7 @@ export default function MyResults() {
 
               <div className="glass-card">
                 <div className="card-header">
-                  <div className="card-title"><Calendar size={18} color="#c084fc" /> My Visit / Joining Schedule</div>
+                  <div className="card-title"><Calendar size={18} color="#e5e5e5" /> My Visit / Joining Schedule</div>
                 </div>
                 {!mySchedule.status && !mySchedule.expectedVisitDate && !mySchedule.actualArrivalDate ? (
                   <div className="form-hint">Not scheduled yet.</div>
@@ -265,7 +265,7 @@ export default function MyResults() {
         onClose={() => setDetailResult(null)}
         title={`Subject-wise Marks: ${detailResult?.test?.title || ''}`}
         size="lg"
-        icon={<Award size={18} color="#a855f7" />}
+        icon={<Award size={18} color="#e5e5e5" />}
       >
         {detailResult && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -301,7 +301,7 @@ export default function MyResults() {
                       })}
                     </tbody>
                     <tfoot>
-                      <tr style={{ fontWeight: 700, background: 'rgba(14, 30, 66, 0.7)' }}>
+                      <tr style={{ fontWeight: 700, background: 'rgba(255, 255, 255, 0.08)' }}>
                         <td>Total / Overall</td>
                         <td className="tabular">{detailResult.totalMax}</td>
                         <td className="tabular">{detailResult.totalObtained}</td>

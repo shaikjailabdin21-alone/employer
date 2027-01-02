@@ -45,9 +45,9 @@ export default function AdminLogin() {
 
   return (
     <AuthLayout>
-      <div className="auth-card fade-in" style={{ borderColor: 'rgba(139, 92, 246, 0.45)' }}>
+      <div className="auth-card fade-in" style={{ borderColor: 'rgba(255, 255, 255, 0.36)' }}>
         <div style={{ marginBottom: 24 }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.14em', color: '#c084fc', textTransform: 'uppercase' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.14em', color: '#e5e5e5', textTransform: 'uppercase' }}>
             <ShieldCheck size={14} /> Administrator Portal
           </div>
           <h2 style={{ fontSize: '1.6rem', fontWeight: 800, marginTop: 6 }}>Admin Sign In</h2>

@@ -107,7 +107,7 @@ export default function MyPolicies() {
         <Loader label="Loading policies..." />
       ) : loadError && policies.length === 0 ? (
         <div className="glass-card empty-state">
-          <AlertCircle size={36} color="#fb7185" opacity={0.7} />
+          <AlertCircle size={36} color="#ffffff" opacity={0.75} />
           <div style={{ fontWeight: 600 }}>Could not load company policies</div>
           <button type="button" className="btn btn-secondary btn-sm" onClick={load}>Try Again</button>
         </div>
@@ -122,7 +122,7 @@ export default function MyPolicies() {
             <div key={p._id} className="glass-card">
               <div className="card-header">
                 <div>
-                  <div className="card-title"><FileText size={18} color="#22d3ee" /> {p.title}</div>
+                  <div className="card-title"><FileText size={18} color="#ffffff" /> {p.title}</div>
                   <div className="card-subtitle mono">{p.code} · Version {p.version} · {p.category}</div>
                 </div>
                 <span className={`badge ${p.acknowledgedCurrentVersion ? 'badge-success' : 'badge-warning'}`}>

@@ -58,7 +58,7 @@ export default function Feedback({ embedded = false } = {}) {
   };
 
   const columns = [
-    { key: 'referenceCode', label: 'Ref', render: (f) => <span className="mono" style={{ color: '#c084fc', fontWeight: 700 }}>{f.referenceCode}</span> },
+    { key: 'referenceCode', label: 'Ref', render: (f) => <span className="mono" style={{ color: '#e5e5e5', fontWeight: 700 }}>{f.referenceCode}</span> },
     { key: 'submittedBy', label: 'Submitter', render: (f) => <div><strong>{f.submittedBy?.name}</strong><div className="form-hint">{f.employee?.employeeId || f.submittedBy?.role}</div></div> },
     { key: 'subject', label: 'Subject', render: (f) => <div><strong>{f.subject}</strong><div className="form-hint">{f.category}</div></div> },
     { key: 'status', label: 'Status', render: (f) => <span className={getStatusBadgeClass(f.status)}>{f.status}</span> },
@@ -118,10 +118,10 @@ export default function Feedback({ embedded = false } = {}) {
         {loading ? <Loader label="Loading confidential submissions..." /> : <DataTable columns={columns} data={filteredItems} emptyTitle="No confidential feedback found" />}
       </div>
 
-      <Modal isOpen={Boolean(selected)} onClose={() => setSelected(null)} title={`Confidential Submission ${selected?.referenceCode || ''}`} icon={<MessageSquareLock size={18} color="#c084fc" />}>
+      <Modal isOpen={Boolean(selected)} onClose={() => setSelected(null)} title={`Confidential Submission ${selected?.referenceCode || ''}`} icon={<MessageSquareLock size={18} color="#ffffff" />}>
         {selected && (
           <form onSubmit={handleReview} className="form-grid form-grid-1">
-            <div className="activity-item" style={{ flexDirection: 'column', gap: 6, borderColor: 'rgba(139,92,246,0.35)' }}>
+            <div className="activity-item" style={{ flexDirection: 'column', gap: 6, borderColor: 'rgba(255,255,255,0.32)' }}>
               <strong>{selected.subject}</strong>
               <p style={{ fontSize: '0.9rem', color: 'var(--text-primary)', whiteSpace: 'pre-wrap' }}>{selected.message}</p>
             </div>

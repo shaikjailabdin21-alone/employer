@@ -94,7 +94,7 @@ async function createBackup({ actor = null, triggerType = 'manual', notes = '', 
 
   const plaintextPayload = serializeDocs({
     schemaVersion: '1.0',
-    app: 'FULLNESS LABS – ApexCore Ops',
+    app: 'FULLNESS LABS – Records Ops',
     createdAt: new Date().toISOString(),
     collections: BACKUP_MODELS.map((m) => m.name),
     data: snapshot,
@@ -111,7 +111,7 @@ async function createBackup({ actor = null, triggerType = 'manual', notes = '', 
 
   const backupId = generateReferenceCode('BKP', 4);
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const filename = `apexcore-${stamp}-${backupId}.enc`;
+  const filename = `records-${stamp}-${backupId}.enc`;
   const storagePath = path.join(config.backup.dir, filename);
 
   fs.writeFileSync(storagePath, encrypted, { mode: 0o600 });

@@ -7,11 +7,11 @@ export default function AuthLayout({ children }) {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 44 }}>
             <div className="brand-mark" style={{ width: 48, height: 48, borderRadius: 13 }}>
-              <img src="/logo.png" alt="ApexCore" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+              <img src="/logo.png" alt="Records" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
             </div>
             <div>
               <div className="brand-org" style={{ fontSize: '0.72rem' }}>FULLNESS LABS</div>
-              <div className="brand-name" style={{ fontSize: '1.35rem' }}>ApexCore Ops</div>
+              <div className="brand-name" style={{ fontSize: '1.35rem' }}>Records Ops</div>
             </div>
           </div>
 
@@ -28,28 +28,28 @@ export default function AuthLayout({ children }) {
 
           <div className="auth-features">
             <div className="auth-feature-item">
-              <ShieldCheck size={20} color="#22d3ee" style={{ marginBottom: 8 }} />
+              <ShieldCheck size={20} color="#ffffff" style={{ marginBottom: 8 }} />
               <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>Four-Role RBAC</div>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 3 }}>
                 Backend-enforced Admin, HR, Team Leader &amp; Employee permissions.
               </div>
             </div>
             <div className="auth-feature-item">
-              <Lock size={20} color="#a855f7" style={{ marginBottom: 8 }} />
+              <Lock size={20} color="#e5e5e5" style={{ marginBottom: 8 }} />
               <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>Step-up Security</div>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 3 }}>
                 Separate admin secret with 5-attempt / 5-minute lockout protection.
               </div>
             </div>
             <div className="auth-feature-item">
-              <Activity size={20} color="#34d399" style={{ marginBottom: 8 }} />
+              <Activity size={20} color="#d4d4d4" style={{ marginBottom: 8 }} />
               <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>Immutable Audit Log</div>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 3 }}>
                 Append-only, hash-chained compliance trail preserved across resets.
               </div>
             </div>
             <div className="auth-feature-item">
-              <DatabaseBackup size={20} color="#60a5fa" style={{ marginBottom: 8 }} />
+              <DatabaseBackup size={20} color="#ffffff" style={{ marginBottom: 8 }} />
               <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>AES-256-GCM Backups</div>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 3 }}>
                 Tamper-evident encrypted archives with safe verification &amp; restore.

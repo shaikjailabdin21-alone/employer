@@ -155,7 +155,7 @@ export default function Policies() {
         {loading ? <Loader label="Loading policies..." /> : <DataTable columns={columns} data={filteredPolicies} emptyTitle="No policies found" />}
       </div>
 
-      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={editing ? `Update Policy (${editing.code} · v${editing.version})` : 'Publish New Policy'} size="lg" icon={<FileText size={18} color="#22d3ee" />}>
+      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={editing ? `Update Policy (${editing.code} · v${editing.version})` : 'Publish New Policy'} size="lg" icon={<FileText size={18} color="#ffffff" />}>
         {editing && editing.status === 'published' && (
           <div className="alert alert-warning">
             Updating title or content increments the version to <strong>v{editing.version + 1}</strong> and resets active acknowledgement compliance while preserving prior history.

@@ -186,7 +186,7 @@ export default function Teams({
               <div className="card-header">
                 <div>
                   <div className="card-title">
-                    <Network size={18} color="#22d3ee" /> {t.name}
+                    <Network size={18} color="#ffffff" /> {t.name}
                     <span className="mono" style={{ fontSize: '0.78rem', color: 'var(--accent-cyan)' }}>{t.code}</span>
                   </div>
                   <div className="card-subtitle">{t.department?.name || 'Dept'} · {(t.members || []).length} active member(s)</div>
@@ -204,11 +204,11 @@ export default function Teams({
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14, maxHeight: 200, overflowY: 'auto' }}>
                 {(t.members || []).map((m) => (
-                  <div key={m._id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '7px 10px', borderRadius: 8, background: 'rgba(7,14,32,0.55)' }}>
+                  <div key={m._id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '7px 10px', borderRadius: 8, background: '#0c0c0c' }}>
                     <span style={{ fontSize: '0.84rem' }}>{m.fullName} <span className="form-hint">({m.employeeId})</span></span>
                     {isAdmin && (
                       <button type="button" className="btn btn-ghost btn-sm" onClick={() => handleRemoveMember(t._id, m._id)} title="Remove from team">
-                        <UserMinus size={14} color="#fda4af" />
+                        <UserMinus size={14} color="#e5e5e5" />
                       </button>
                     )}
                   </div>

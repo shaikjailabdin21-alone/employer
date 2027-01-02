@@ -543,7 +543,7 @@ const exportResultsCsv = asyncHandler(async (req, res) => {
   });
 
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-  res.setHeader('Content-Disposition', 'attachment; filename="apexcore-marks-results.csv"');
+  res.setHeader('Content-Disposition', 'attachment; filename="records-marks-results.csv"');
   return res.status(200).send(csv);
 });
 

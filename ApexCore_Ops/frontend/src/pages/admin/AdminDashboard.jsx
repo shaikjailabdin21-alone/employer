@@ -40,7 +40,7 @@ import { formatDate, getStatusBadgeClass } from '../../utils/formatters';
 import DataTable from '../../components/common/DataTable';
 import Loader from '../../components/common/Loader';
 
-const PIE_COLORS = ['#22d3ee', '#3b82f6', '#8b5cf6', '#10b981', '#f59e0b'];
+const PIE_COLORS = ['#ffffff', '#d4d4d4', '#a3a3a3', '#737373', '#404040'];
 
 export default function AdminDashboard() {
   const { user, stepUpStatus } = useAuth();
@@ -223,7 +223,7 @@ export default function AdminDashboard() {
       <div className="glass-card" style={{ marginBottom: 20 }}>
         <div className="card-header">
           <div>
-            <div className="card-title"><Briefcase size={18} color="#22d3ee" /> Members &amp; Completed Projects by Role</div>
+            <div className="card-title"><Briefcase size={18} color="#ffffff" /> Members &amp; Completed Projects by Role</div>
             <div className="card-subtitle">Live breakdown across Designer, Developer, CO, COO, and other company roles</div>
           </div>
         </div>
@@ -241,7 +241,7 @@ export default function AdminDashboard() {
         <div className="glass-card">
           <div className="card-header">
             <div>
-              <div className="card-title"><Building2 size={18} color="#22d3ee" /> Workforce by Role</div>
+              <div className="card-title"><Building2 size={18} color="#ffffff" /> Workforce by Role</div>
               <div className="card-subtitle">Active employee count per designation</div>
             </div>
           </div>
@@ -253,13 +253,13 @@ export default function AdminDashboard() {
             <div style={{ width: '100%', height: 270 }}>
               <ResponsiveContainer>
                 <BarChart data={roleData.length > 0 ? roleData : deptData} margin={{ top: 10, right: 16, left: -12, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(99,140,230,0.12)" />
-                  <XAxis dataKey="name" stroke="#9fb2d9" fontSize={12} />
-                  <YAxis allowDecimals={false} stroke="#9fb2d9" fontSize={12} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.12)" />
+                  <XAxis dataKey="name" stroke="#a3a3a3" fontSize={12} />
+                  <YAxis allowDecimals={false} stroke="#a3a3a3" fontSize={12} />
                   <Tooltip
-                    contentStyle={{ background: '#0b1530', border: '1px solid #38bdf8', borderRadius: 10, color: '#f1f5ff' }}
+                    contentStyle={{ background: '#0a0a0a', border: '1px solid rgba(255,255,255,0.38)', borderRadius: 10, color: '#ffffff' }}
                   />
-                  <Bar dataKey="count" fill="#22d3ee" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="count" fill="#ffffff" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -269,7 +269,7 @@ export default function AdminDashboard() {
         <div className="glass-card">
           <div className="card-header">
             <div>
-              <div className="card-title"><FolderKanban size={18} color="#a855f7" /> Project Status Overview</div>
+              <div className="card-title"><FolderKanban size={18} color="#e5e5e5" /> Project Status Overview</div>
               <div className="card-subtitle">Breakdown by project lifecycle status</div>
             </div>
             <Link to="/admin/projects" className="btn btn-ghost btn-sm">View <ArrowRight size={14} /></Link>
@@ -289,7 +289,7 @@ export default function AdminDashboard() {
                       ))}
                     </Pie>
                     <Tooltip
-                      contentStyle={{ background: '#0b1530', border: '1px solid #8b5cf6', borderRadius: 10, color: '#f1f5ff' }}
+                      contentStyle={{ background: '#0a0a0a', border: '1px solid rgba(255,255,255,0.38)', borderRadius: 10, color: '#ffffff' }}
                     />
                   </PieChart>
                 </ResponsiveContainer>
@@ -312,7 +312,7 @@ export default function AdminDashboard() {
         <div className="glass-card">
           <div className="card-header">
             <div>
-              <div className="card-title"><CalendarClock size={18} color="#22d3ee" /> Upcoming Weekly Exams</div>
+              <div className="card-title"><CalendarClock size={18} color="#ffffff" /> Upcoming Weekly Exams</div>
               <div className="card-subtitle">Scheduled exams from live database</div>
             </div>
             <Link to="/admin/tests" className="btn btn-ghost btn-sm">Manage <ArrowRight size={14} /></Link>
@@ -344,14 +344,14 @@ export default function AdminDashboard() {
         <div className="glass-card">
           <div className="card-header">
             <div>
-              <div className="card-title"><AlertCircle size={18} color="#fbbf24" /> Pending Administrative Actions</div>
+              <div className="card-title"><AlertCircle size={18} color="#e5e5e5" /> Pending Administrative Actions</div>
               <div className="card-subtitle">Live items requiring Administrator attention</div>
             </div>
           </div>
           <div className="activity-list">
             <Link to="/admin/employee-requests" className="activity-item" style={{ alignItems: 'center' }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.88rem' }}>
-                <UserPlus size={16} color="#22d3ee" /> Registration Queue
+                <UserPlus size={16} color="#ffffff" /> Registration Queue
               </span>
               <span className={`badge ${(m.pendingRegistrations ?? 0) > 0 ? 'badge-warning' : 'badge-success'}`}>
                 {m.pendingRegistrations ?? 0} pending
@@ -359,7 +359,7 @@ export default function AdminDashboard() {
             </Link>
             <Link to="/admin/requests" className="activity-item" style={{ alignItems: 'center' }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.88rem' }}>
-                <Inbox size={16} color="#fbbf24" /> Employee Requests
+                <Inbox size={16} color="#d4d4d4" /> Employee Requests
               </span>
               <span className={`badge ${(m.pendingRequests ?? 0) > 0 ? 'badge-warning' : 'badge-success'}`}>
                 {m.pendingRequests ?? 0} open
@@ -367,7 +367,7 @@ export default function AdminDashboard() {
             </Link>
             <Link to="/admin/feedback" className="activity-item" style={{ alignItems: 'center' }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.88rem' }}>
-                <MessageSquareLock size={16} color="#c084fc" /> Confidential Feedback
+                <MessageSquareLock size={16} color="#e5e5e5" /> Confidential Feedback
               </span>
               <span className={`badge ${(m.submittedFeedback ?? 0) > 0 ? 'badge-purple' : 'badge-neutral'}`}>
                 {m.submittedFeedback ?? 0} new
@@ -375,7 +375,7 @@ export default function AdminDashboard() {
             </Link>
             <Link to="/admin/security" className="activity-item" style={{ alignItems: 'center' }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.88rem' }}>
-                <ShieldCheck size={16} color="#34d399" /> Admin Step-up Security
+                <ShieldCheck size={16} color="#ffffff" /> Admin Step-up Security
               </span>
               <span className={`badge ${stepUpStatus?.configured ? 'badge-success' : 'badge-warning'}`}>
                 {stepUpStatus?.configured ? 'Configured' : 'Action Needed'}
@@ -389,7 +389,7 @@ export default function AdminDashboard() {
       <div className="glass-card" style={{ marginBottom: 20 }}>
         <div className="card-header">
           <div>
-            <div className="card-title"><Award size={18} color="#c084fc" /> Employee Certificates</div>
+            <div className="card-title"><Award size={18} color="#e5e5e5" /> Employee Certificates</div>
             <div className="card-subtitle">Certificates submitted by employees across the organization</div>
           </div>
           <span className="badge badge-purple">{m.certificatesCount ?? 0} total</span>
@@ -405,7 +405,7 @@ export default function AdminDashboard() {
       <div className="grid-asymmetric">
         <div className="glass-card">
           <div className="card-header">
-            <div className="card-title"><History size={18} color="#34d399" /> Recent Activity &amp; Audit Trail</div>
+            <div className="card-title"><History size={18} color="#d4d4d4" /> Recent Activity &amp; Audit Trail</div>
             <Link to="/admin/audit" className="btn btn-ghost btn-sm">View All <ArrowRight size={14} /></Link>
           </div>
           {(stats?.recentAudit || []).length === 0 ? (
@@ -433,7 +433,7 @@ export default function AdminDashboard() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           <div className="glass-card">
             <div className="card-header">
-              <div className="card-title"><ShieldCheck size={18} color="#22d3ee" /> Security Posture</div>
+              <div className="card-title"><ShieldCheck size={18} color="#ffffff" /> Security Posture</div>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div className="activity-item">
@@ -461,12 +461,12 @@ export default function AdminDashboard() {
               <div className="card-title">Quick Actions</div>
             </div>
             <div className="quick-actions-grid">
-              <Link to="/admin/employees" className="quick-action-tile"><Users size={16} color="#22d3ee" /> Employees</Link>
-              <Link to="/admin/projects" className="quick-action-tile"><FolderKanban size={16} color="#a855f7" /> Projects</Link>
-              <Link to="/admin/results" className="quick-action-tile"><Award size={16} color="#38bdf8" /> Marks &amp; Results</Link>
-              <Link to="/admin/policies" className="quick-action-tile"><FileText size={16} color="#34d399" /> Policies</Link>
-              <Link to="/admin/requests" className="quick-action-tile"><Inbox size={16} color="#fbbf24" /> Requests</Link>
-              <Link to="/admin/backups" className="quick-action-tile"><DatabaseBackup size={16} color="#60a5fa" /> Backups</Link>
+              <Link to="/admin/employees" className="quick-action-tile"><Users size={16} color="#ffffff" /> Employees</Link>
+              <Link to="/admin/projects" className="quick-action-tile"><FolderKanban size={16} color="#e5e5e5" /> Projects</Link>
+              <Link to="/admin/results" className="quick-action-tile"><Award size={16} color="#d4d4d4" /> Marks &amp; Results</Link>
+              <Link to="/admin/policies" className="quick-action-tile"><FileText size={16} color="#ffffff" /> Policies</Link>
+              <Link to="/admin/requests" className="quick-action-tile"><Inbox size={16} color="#d4d4d4" /> Requests</Link>
+              <Link to="/admin/backups" className="quick-action-tile"><DatabaseBackup size={16} color="#e5e5e5" /> Backups</Link>
             </div>
           </div>
         </div>

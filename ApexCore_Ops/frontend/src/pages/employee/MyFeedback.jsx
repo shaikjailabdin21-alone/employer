@@ -57,7 +57,7 @@ export default function MyFeedback() {
   };
 
   const columns = [
-    { key: 'referenceCode', label: 'Ref', render: (f) => <span className="mono" style={{ color: '#c084fc', fontWeight: 700 }}>{f.referenceCode}</span> },
+    { key: 'referenceCode', label: 'Ref', render: (f) => <span className="mono" style={{ color: '#e5e5e5', fontWeight: 700 }}>{f.referenceCode}</span> },
     { key: 'subject', label: 'Subject', render: (f) => <div><strong>{f.subject}</strong><div className="form-hint">{f.category}</div></div> },
     { key: 'status', label: 'Status', render: (f) => <span className={getStatusBadgeClass(f.status)}>{f.status}</span> },
     { key: 'adminResponse', label: 'Admin Response', render: (f) => f.adminResponse || <span className="form-hint">Pending review</span> },
@@ -97,7 +97,7 @@ export default function MyFeedback() {
           <Loader label="Loading your submissions..." />
         ) : loadError && items.length === 0 ? (
           <div className="empty-state">
-            <AlertCircle size={34} color="#fb7185" opacity={0.7} />
+            <AlertCircle size={34} color="#ffffff" opacity={0.75} />
             <div style={{ fontWeight: 600 }}>Could not load confidential feedback</div>
             <button type="button" className="btn btn-secondary btn-sm" onClick={load}>Try Again</button>
           </div>
@@ -106,7 +106,7 @@ export default function MyFeedback() {
         )}
       </div>
 
-      <Modal isOpen={open} onClose={() => setOpen(false)} title="Submit Confidential Feedback" icon={<MessageSquareLock size={18} color="#c084fc" />}>
+      <Modal isOpen={open} onClose={() => setOpen(false)} title="Submit Confidential Feedback" icon={<MessageSquareLock size={18} color="#ffffff" />}>
         <div className="alert alert-info">
           Your message content is encrypted in transit, restricted strictly to authorized Administrators, and excluded from Audit Log descriptions.
         </div>
@@ -136,7 +136,7 @@ export default function MyFeedback() {
         </form>
       </Modal>
 
-      <Modal isOpen={Boolean(selected)} onClose={() => setSelected(null)} title={`Submission ${selected?.referenceCode || ''}`} icon={<MessageSquareLock size={18} color="#c084fc" />}>
+      <Modal isOpen={Boolean(selected)} onClose={() => setSelected(null)} title={`Submission ${selected?.referenceCode || ''}`} icon={<MessageSquareLock size={18} color="#ffffff" />}>
         {selected && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
@@ -147,7 +147,7 @@ export default function MyFeedback() {
               <div className="form-hint">Subject</div>
               <strong>{selected.subject}</strong>
             </div>
-            <div className="activity-item" style={{ flexDirection: 'column', gap: 4, borderColor: 'rgba(139,92,246,0.35)' }}>
+            <div className="activity-item" style={{ flexDirection: 'column', gap: 4, borderColor: 'rgba(255,255,255,0.32)' }}>
               <div className="form-hint">Your Confidential Message</div>
               <p style={{ fontSize: '0.9rem', whiteSpace: 'pre-wrap' }}>{selected.message}</p>
             </div>

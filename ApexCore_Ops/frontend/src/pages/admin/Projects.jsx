@@ -328,7 +328,7 @@ export default function Projects() {
           <Loader label="Loading projects..." />
         ) : loadError && projects.length === 0 ? (
           <div className="empty-state">
-            <AlertCircle size={34} color="#fb7185" opacity={0.7} />
+            <AlertCircle size={34} color="#ffffff" opacity={0.75} />
             <div style={{ fontWeight: 600 }}>Could not load projects</div>
             <button type="button" className="btn btn-secondary btn-sm" onClick={load}>Try Again</button>
           </div>
@@ -382,7 +382,7 @@ export default function Projects() {
       </Modal>
 
       {/* Project Detail & Protected Documents */}
-      <Modal isOpen={Boolean(detail)} onClose={closeDetail} title={`${detail?.project?.name || ''} (${detail?.project?.code || ''})`} size="lg" icon={<FolderKanban size={18} color="#22d3ee" />}>
+      <Modal isOpen={Boolean(detail)} onClose={closeDetail} title={`${detail?.project?.name || ''} (${detail?.project?.code || ''})`} size="lg" icon={<FolderKanban size={18} color="#ffffff" />}>
         {detail && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
             {!isAdmin && (
@@ -402,7 +402,7 @@ export default function Projects() {
                     {(detail.project.githubUrl || detail.project.projectUrl) && (
                       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                         {detail.project.githubUrl && <a href={detail.project.githubUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent-cyan)', fontSize: '0.84rem' }}>GitHub: {detail.project.githubUrl}</a>}
-                        {detail.project.projectUrl && <a href={detail.project.projectUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#c084fc', fontSize: '0.84rem' }}>Live URL: {detail.project.projectUrl}</a>}
+                        {detail.project.projectUrl && <a href={detail.project.projectUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#e5e5e5', fontSize: '0.84rem' }}>Live URL: {detail.project.projectUrl}</a>}
                       </div>
                     )}
                   </div>
@@ -446,7 +446,7 @@ export default function Projects() {
 
             <div>
               <div style={{ fontWeight: 700, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
-                <Users size={16} color="#22d3ee" /> Active Members ({detail.memberships.active.length})
+                <Users size={16} color="#ffffff" /> Active Members ({detail.memberships.active.length})
               </div>
               <div className="activity-list">
                 {detail.memberships.active.map((m) => (

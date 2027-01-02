@@ -53,7 +53,7 @@ export default function Header({ onMenuToggle }) {
       <div className="topbar-right">
         {user?.role === 'admin' && (
           <Link to="/admin/security" className="btn btn-ghost btn-sm" title="Security Settings">
-            <ShieldCheck size={16} color={user.hasStepUpConfigured ? '#34d399' : '#fbbf24'} />
+            <ShieldCheck size={16} color={user.hasStepUpConfigured ? '#ffffff' : '#a3a3a3'} />
             <span style={{ fontSize: '0.78rem' }}>
               {user.isOwner ? 'Owner' : 'Admin'}
             </span>

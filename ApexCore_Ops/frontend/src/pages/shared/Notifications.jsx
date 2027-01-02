@@ -110,7 +110,7 @@ export default function Notifications() {
           <Loader label="Loading notifications..." />
         ) : error && items.length === 0 ? (
           <div className="empty-state">
-            <AlertCircle size={34} color="#fb7185" opacity={0.7} />
+            <AlertCircle size={34} color="#ffffff" opacity={0.75} />
             <div style={{ fontWeight: 600 }}>Could not load notifications</div>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => load(filterUnread)}>Try Again</button>
           </div>
@@ -127,8 +127,8 @@ export default function Notifications() {
                 key={n._id}
                 className="activity-item"
                 style={{
-                  borderColor: n.isRead ? 'rgba(99, 140, 230, 0.12)' : 'rgba(34, 211, 238, 0.42)',
-                  background: n.isRead ? 'rgba(7, 14, 32, 0.5)' : 'rgba(14, 30, 66, 0.78)',
+                  borderColor: n.isRead ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.5)',
+                  background: n.isRead ? '#0a0a0a' : '#171717',
                   flexWrap: 'wrap',
                 }}
               >

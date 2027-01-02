@@ -37,7 +37,7 @@ export default function ChangePassword() {
     <AuthLayout>
       <div className="auth-card fade-in">
         <div style={{ marginBottom: 20 }}>
-          <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.14em', color: '#fbbf24', textTransform: 'uppercase' }}>
+          <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.14em', color: '#e5e5e5', textTransform: 'uppercase' }}>
             {mustChangePassword ? 'Mandatory First-Login Security' : 'Update Credentials'}
           </div>
           <h2 style={{ fontSize: '1.5rem', fontWeight: 800, marginTop: 4 }}>Set Permanent Password</h2>

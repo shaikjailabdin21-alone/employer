@@ -102,7 +102,7 @@ export default function EmployeeDashboard() {
       <div className="grid-asymmetric">
         <div className="glass-card">
           <div className="card-header">
-            <div className="card-title"><Award size={18} color="#a855f7" /> My Performance Trend</div>
+            <div className="card-title"><Award size={18} color="#ffffff" /> My Performance Trend</div>
             <Link to="/employee/results" className="btn btn-ghost btn-sm">Details <ArrowRight size={14} /></Link>
           </div>
           {trendData.length === 0 ? (
@@ -113,15 +113,15 @@ export default function EmployeeDashboard() {
                 <AreaChart data={trendData}>
                   <defs>
                     <linearGradient id="scoreGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#22d3ee" stopOpacity={0.5} />
-                      <stop offset="95%" stopColor="#22d3ee" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#ffffff" stopOpacity={0.45} />
+                      <stop offset="95%" stopColor="#ffffff" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(99,140,230,0.12)" />
-                  <XAxis dataKey="name" stroke="#9fb2d9" fontSize={12} />
-                  <YAxis domain={[0, 100]} stroke="#9fb2d9" fontSize={12} />
-                  <Tooltip contentStyle={{ background: '#0b1530', border: '1px solid #22d3ee', borderRadius: 10 }} />
-                  <Area type="monotone" dataKey="score" stroke="#22d3ee" fillOpacity={1} fill="url(#scoreGrad)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.12)" />
+                  <XAxis dataKey="name" stroke="#a3a3a3" fontSize={12} />
+                  <YAxis domain={[0, 100]} stroke="#a3a3a3" fontSize={12} />
+                  <Tooltip contentStyle={{ background: '#0a0a0a', border: '1px solid rgba(255,255,255,0.38)', borderRadius: 10, color: '#ffffff' }} />
+                  <Area type="monotone" dataKey="score" stroke="#ffffff" fillOpacity={1} fill="url(#scoreGrad)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -133,12 +133,12 @@ export default function EmployeeDashboard() {
             <div className="card-title">My Workspace Shortcuts</div>
           </div>
           <div className="quick-actions-grid">
-            <Link to="/employee/projects" className="quick-action-tile"><FolderKanban size={16} color="#22d3ee" /> My Projects</Link>
-            <Link to="/employee/results" className="quick-action-tile"><Award size={16} color="#a855f7" /> My Results</Link>
-            <Link to="/employee/policies" className="quick-action-tile"><FileText size={16} color="#34d399" /> Policies</Link>
-            <Link to="/employee/requests" className="quick-action-tile"><Inbox size={16} color="#fbbf24" /> My Requests</Link>
-            <Link to="/employee/feedback" className="quick-action-tile"><MessageSquareLock size={16} color="#fb7185" /> Feedback</Link>
-            <Link to="/profile" className="quick-action-tile"><User size={16} color="#60a5fa" /> My Profile</Link>
+            <Link to="/employee/projects" className="quick-action-tile"><FolderKanban size={16} color="#ffffff" /> My Projects</Link>
+            <Link to="/employee/results" className="quick-action-tile"><Award size={16} color="#e5e5e5" /> My Results</Link>
+            <Link to="/employee/policies" className="quick-action-tile"><FileText size={16} color="#d4d4d4" /> Policies</Link>
+            <Link to="/employee/requests" className="quick-action-tile"><Inbox size={16} color="#ffffff" /> My Requests</Link>
+            <Link to="/employee/feedback" className="quick-action-tile"><MessageSquareLock size={16} color="#e5e5e5" /> Feedback</Link>
+            <Link to="/profile" className="quick-action-tile"><User size={16} color="#d4d4d4" /> My Profile</Link>
           </div>
 
           {(stats?.myRequests || []).length > 0 && (

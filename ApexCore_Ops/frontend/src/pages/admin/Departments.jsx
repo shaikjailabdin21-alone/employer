@@ -171,7 +171,7 @@ export default function Departments({
         {loading ? <Loader label="Loading departments..." /> : <DataTable columns={columns} data={filteredDepartments} emptyTitle="No departments found" />}
       </div>
 
-      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'Edit Department' : 'Create Department'} icon={<Building2 size={18} color="#22d3ee" />}>
+      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'Edit Department' : 'Create Department'} icon={<Building2 size={18} color="#ffffff" />}>
         <form
           className="form-grid"
           onSubmit={(e) => {

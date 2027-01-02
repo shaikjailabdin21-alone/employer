@@ -80,7 +80,7 @@ export default function TeamLeaderDashboard() {
       <div className="grid-2">
         <div className="glass-card">
           <div className="card-header">
-            <div className="card-title"><Users size={18} color="#22d3ee" /> Assigned Team Roster</div>
+            <div className="card-title"><Users size={18} color="#ffffff" /> Assigned Team Roster</div>
           </div>
           {teams.length === 0 ? (
             <div className="empty-state">You are not currently assigned to lead an active team.</div>
@@ -111,7 +111,7 @@ export default function TeamLeaderDashboard() {
 
         <div className="glass-card">
           <div className="card-header">
-            <div className="card-title"><Award size={18} color="#a855f7" /> Authorized Team Results</div>
+            <div className="card-title"><Award size={18} color="#e5e5e5" /> Authorized Team Results</div>
             <Link to="/admin/results" className="btn btn-ghost btn-sm">All <ArrowRight size={14} /></Link>
           </div>
           {results.length === 0 ? (
@@ -137,7 +137,7 @@ export default function TeamLeaderDashboard() {
 
       <div className="glass-card">
         <div className="card-header">
-          <div className="card-title"><FolderKanban size={18} color="#60a5fa" /> Active Team Projects</div>
+          <div className="card-title"><FolderKanban size={18} color="#d4d4d4" /> Active Team Projects</div>
         </div>
         {projects.length === 0 ? (
           <div className="empty-state">No projects are currently assigned to your team.</div>

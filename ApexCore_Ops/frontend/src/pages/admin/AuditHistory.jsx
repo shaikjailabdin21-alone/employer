@@ -119,7 +119,7 @@ export default function AuditHistory({ embedded = false } = {}) {
         {loading ? <Loader label="Loading audit log..." /> : <DataTable columns={columns} data={logs} emptyTitle="No audit logs found" />}
       </div>
 
-      <Modal isOpen={Boolean(selected)} onClose={() => setSelected(null)} title={`Audit Record: ${selected?.action || ''}`} size="lg" icon={<History size={18} color="#22d3ee" />}>
+      <Modal isOpen={Boolean(selected)} onClose={() => setSelected(null)} title={`Audit Record: ${selected?.action || ''}`} size="lg" icon={<History size={18} color="#ffffff" />}>
         {selected && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div className="form-grid">
@@ -130,10 +130,10 @@ export default function AuditHistory({ embedded = false } = {}) {
             </div>
             <div><div className="form-hint">Description</div><p>{selected.description}</p></div>
             {selected.before && (
-              <div><div className="form-hint" style={{ marginBottom: 4 }}>Before Snapshot</div><pre style={{ background: '#050b1a', padding: 12, borderRadius: 8, overflowX: 'auto', fontSize: '0.78rem' }}>{JSON.stringify(selected.before, null, 2)}</pre></div>
+              <div><div className="form-hint" style={{ marginBottom: 4 }}>Before Snapshot</div><pre style={{ background: '#080808', padding: 12, borderRadius: 8, overflowX: 'auto', fontSize: '0.78rem', border: '1px solid var(--border-subtle)' }}>{JSON.stringify(selected.before, null, 2)}</pre></div>
             )}
             {selected.after && (
-              <div><div className="form-hint" style={{ marginBottom: 4 }}>After Snapshot</div><pre style={{ background: '#050b1a', padding: 12, borderRadius: 8, overflowX: 'auto', fontSize: '0.78rem' }}>{JSON.stringify(selected.after, null, 2)}</pre></div>
+              <div><div className="form-hint" style={{ marginBottom: 4 }}>After Snapshot</div><pre style={{ background: '#080808', padding: 12, borderRadius: 8, overflowX: 'auto', fontSize: '0.78rem', border: '1px solid var(--border-subtle)' }}>{JSON.stringify(selected.after, null, 2)}</pre></div>
             )}
           </div>
         )}

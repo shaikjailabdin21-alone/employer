@@ -194,7 +194,7 @@ export default function Tests({
         {loading ? <Loader label="Loading tests..." /> : <DataTable columns={columns} data={filteredTests} emptyTitle="No tests found" />}
       </div>
 
-      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Create Weekly Test" size="lg" icon={<ClipboardList size={18} color="#22d3ee" />}>
+      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Create Weekly Test" size="lg" icon={<ClipboardList size={18} color="#ffffff" />}>
         <form onSubmit={handleCreate} className="form-grid">
           <div className="form-group"><label className="form-label">Title *</label><input className="form-control" required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Weekly Engineering Assessment" /></div>
           <div className="form-group"><label className="form-label">Code *</label><input className="form-control mono" required value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} placeholder="TST-W01" /></div>
@@ -218,7 +218,7 @@ export default function Tests({
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {form.subjects.map((s, idx) => (
-                <div key={idx} style={{ padding: 12, borderRadius: 10, border: '1px solid var(--border-subtle)', background: 'rgba(7,14,32,0.6)' }}>
+                <div key={idx} style={{ padding: 12, borderRadius: 10, border: '1px solid var(--border-subtle)', background: '#0c0c0c' }}>
                   <div className="form-grid" style={{ gap: 10 }}>
                     <input className="form-control" required placeholder="Subject Name (e.g. React, Other)" value={s.name} onChange={(e) => updateSubject(idx, { name: e.target.value })} />
                     <input className="form-control" placeholder="Topics (comma separated)" value={s.topicsText} onChange={(e) => updateSubject(idx, { topicsText: e.target.value })} />

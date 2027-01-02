@@ -97,7 +97,7 @@ export default function MyRequests() {
           <Loader label="Loading your requests..." />
         ) : loadError && requests.length === 0 ? (
           <div className="empty-state">
-            <AlertCircle size={34} color="#fb7185" opacity={0.7} />
+            <AlertCircle size={34} color="#ffffff" opacity={0.75} />
             <div style={{ fontWeight: 600 }}>Could not load requests</div>
             <button type="button" className="btn btn-secondary btn-sm" onClick={load}>Try Again</button>
           </div>
@@ -106,7 +106,7 @@ export default function MyRequests() {
         )}
       </div>
 
-      <Modal isOpen={open} onClose={() => setOpen(false)} title="Submit Request" icon={<Inbox size={18} color="#22d3ee" />}>
+      <Modal isOpen={open} onClose={() => setOpen(false)} title="Submit Request" icon={<Inbox size={18} color="#ffffff" />}>
         <form onSubmit={handleSubmit} className="form-grid">
           <div className="form-group">
             <label className="form-label">Category</label>
@@ -138,7 +138,7 @@ export default function MyRequests() {
         </form>
       </Modal>
 
-      <Modal isOpen={Boolean(selected)} onClose={() => setSelected(null)} title={`Request ${selected?.ticketNumber || ''}`} icon={<Inbox size={18} color="#22d3ee" />}>
+      <Modal isOpen={Boolean(selected)} onClose={() => setSelected(null)} title={`Request ${selected?.ticketNumber || ''}`} icon={<Inbox size={18} color="#ffffff" />}>
         {selected && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
