@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const mongoose = require('mongoose');
 const Project = require('../models/Project');
 const ProjectMembership = require('../models/ProjectMembership');
 const Employee = require('../models/Employee');
@@ -68,13 +69,39 @@ async function syncProjectNotifications(project, memberUserIds, teamIds) {
   });
 }
 
+function escapeRegex(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function sanitizeObjectIds(ids) {
+  if (!Array.isArray(ids)) return [];
+  return [...new Set(ids.map((id) => String(id || '').trim()).filter((id) => mongoose.isValidObjectId(id)))];
+}
+
+function parseOptionalDate(value, label) {
+  if (value === undefined) return undefined;
+  if (value === null || value === '') return null;
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) {
+    throw new AppError(`${label} must be a valid date.`, 400, 'INVALID_DATE');
+  }
+  return d;
+}
+
 const listProjects = asyncHandler(async (req, res) => {
   const { status, search } = req.query;
   const filter = {};
   if (status && PROJECT_STATUSES.includes(status)) filter.status = status;
-  if (search) {
-    const regex = new RegExp(String(search).trim(), 'i');
-    filter.$or = [{ name: regex }, { code: regex }, { description: regex }];
+  if (search && String(search).trim()) {
+    const regex = new RegExp(escapeRegex(String(search).trim()), 'i');
+    filter.$or = [
+      { name: regex },
+      { code: regex },
+      { description: regex },
+      { projectRole: regex },
+      { purpose: regex },
+      { technologies: regex },
+    ];
   }
 
   if (req.user.role === ROLES.EMPLOYEE || req.user.role === ROLES.TEAM_LEADER) {
@@ -111,10 +138,12 @@ const listProjects = asyncHandler(async (req, res) => {
     .lean();
 
   const projectIds = projects.map((p) => p._id);
-  const activeCounts = await ProjectMembership.aggregate([
-    { $match: { project: { $in: projectIds }, status: 'active' } },
-    { $group: { _id: '$project', count: { $sum: 1 } } },
-  ]);
+  const activeCounts = projectIds.length
+    ? await ProjectMembership.aggregate([
+        { $match: { project: { $in: projectIds }, status: 'active' } },
+        { $group: { _id: '$project', count: { $sum: 1 } } },
+      ])
+    : [];
   const countMap = new Map(activeCounts.map((c) => [String(c._id), c.count]));
 
   return sendSuccess(res, {
@@ -212,26 +241,38 @@ const createProject = asyncHandler(async (req, res) => {
     memberIds = [],
   } = req.body;
 
+  const cleanCode = String(code).trim().toUpperCase();
+  if (await Project.exists({ code: cleanCode })) {
+    throw new AppError(`Project code "${cleanCode}" already exists.`, 409, 'DUPLICATE_PROJECT_CODE');
+  }
+
+  const safeOwnerIds = sanitizeObjectIds(ownerIds);
+  const safeTeamIds = sanitizeObjectIds(teamIds);
+  const safeMemberIds = sanitizeObjectIds(memberIds);
+  const parsedStart = parseOptionalDate(startDate, 'Start date') || new Date();
+  const parsedDue = parseOptionalDate(dueDate, 'Due date') ?? null;
+
   const project = await Project.create({
     name: String(name).trim(),
-    code: String(code).trim().toUpperCase(),
+    code: cleanCode,
     description: String(description).trim(),
     projectRole: String(projectRole || role || '').trim(),
     purpose: String(purpose || '').trim(),
     technologies: normalizeTechnologies(technologies),
     githubUrl: normalizeSafeUrl(githubUrl, 'GitHub URL'),
     projectUrl: normalizeSafeUrl(projectUrl, 'Project URL'),
-    status,
+    status: PROJECT_STATUSES.includes(status) ? status : 'planning',
     priority,
     progress: Math.min(Math.max(Number(progress) || 0, 0), 100),
-    startDate: startDate ? new Date(startDate) : new Date(),
-    dueDate: dueDate ? new Date(dueDate) : null,
-    owners: ownerIds,
-    teams: teamIds,
+    startDate: parsedStart,
+    dueDate: parsedDue,
+    completedAt: status === 'completed' ? new Date() : null,
+    owners: safeOwnerIds,
+    teams: safeTeamIds,
     createdBy: req.user._id,
   });
 
-  const uniqueMemberIds = [...new Set([...(ownerIds || []), ...(memberIds || [])].map(String))];
+  const uniqueMemberIds = [...new Set([...safeOwnerIds, ...safeMemberIds])];
   const employees = uniqueMemberIds.length
     ? await Employee.find({ _id: { $in: uniqueMemberIds } }).lean()
     : [];
@@ -239,7 +280,7 @@ const createProject = asyncHandler(async (req, res) => {
   const notifiedUserIds = [];
   for (const emp of employees) {
     if (INACTIVE_EMPLOYMENT_STATUSES.includes(emp.employmentStatus)) continue;
-    const isOwner = ownerIds.map(String).includes(String(emp._id));
+    const isOwner = safeOwnerIds.includes(String(emp._id));
     await ProjectMembership.create({
       project: project._id,
       employee: emp._id,
@@ -251,7 +292,7 @@ const createProject = asyncHandler(async (req, res) => {
     notifiedUserIds.push(emp.user);
   }
 
-  await syncProjectNotifications(project, notifiedUserIds, teamIds);
+  await syncProjectNotifications(project, notifiedUserIds, safeTeamIds);
 
   await logAudit({
     actor: req.user,
@@ -259,7 +300,7 @@ const createProject = asyncHandler(async (req, res) => {
     resourceType: 'Project',
     resourceId: String(project._id),
     description: `Created project ${project.name} (${project.code}).`,
-    after: { name: project.name, code: project.code, status: project.status, teamCount: teamIds.length, memberCount: notifiedUserIds.length },
+    after: { name: project.name, code: project.code, status: project.status, teamCount: safeTeamIds.length, memberCount: notifiedUserIds.length },
     req,
   });
 
@@ -356,19 +397,34 @@ const updateProject = asyncHandler(async (req, res) => {
   if (projectUrl !== undefined) project.projectUrl = normalizeSafeUrl(projectUrl, 'Project URL');
   if (status && PROJECT_STATUSES.includes(status)) {
     project.status = status;
-    if (status === 'completed' && !project.completedAt) project.completedAt = new Date();
+    if (status === 'completed') {
+      if (!project.completedAt) project.completedAt = new Date();
+    } else {
+      project.completedAt = null;
+    }
   }
   if (priority) project.priority = priority;
-  if (progress !== undefined) project.progress = Math.min(Math.max(Number(progress), 0), 100);
-  if (startDate) project.startDate = new Date(startDate);
-  if (dueDate !== undefined) project.dueDate = dueDate ? new Date(dueDate) : null;
-  if (Array.isArray(ownerIds)) project.owners = ownerIds;
+  if (progress !== undefined && progress !== '') {
+    const num = Number(progress);
+    if (!Number.isFinite(num)) {
+      throw new AppError('Progress must be a number between 0 and 100.', 400, 'INVALID_PROGRESS');
+    }
+    project.progress = Math.min(Math.max(num, 0), 100);
+  }
+  if (startDate !== undefined && startDate !== '') {
+    project.startDate = parseOptionalDate(startDate, 'Start date');
+  }
+  if (dueDate !== undefined) {
+    project.dueDate = parseOptionalDate(dueDate, 'Due date');
+  }
+  if (Array.isArray(ownerIds)) project.owners = sanitizeObjectIds(ownerIds);
 
   let addedTeamIds = [];
   if (Array.isArray(teamIds)) {
+    const safeTeams = sanitizeObjectIds(teamIds);
     const oldSet = new Set(project.teams.map(String));
-    addedTeamIds = teamIds.filter((tid) => !oldSet.has(String(tid)));
-    project.teams = teamIds;
+    addedTeamIds = safeTeams.filter((tid) => !oldSet.has(tid));
+    project.teams = safeTeams;
   }
 
   project.updatedBy = req.user._id;
@@ -542,12 +598,13 @@ const deleteDocument = asyncHandler(async (req, res) => {
   const doc = project.documents.id(docId);
   if (!doc) throw new AppError('Document not found.', 404, 'DOCUMENT_NOT_FOUND');
 
+  const safeBase = path.resolve(config.uploadsDir);
   const filePath = path.resolve(config.uploadsDir, path.basename(doc.storedName));
   const originalName = doc.originalName;
   project.documents.pull(docId);
   await project.save();
 
-  if (fs.existsSync(filePath)) {
+  if (filePath.startsWith(safeBase + path.sep) && fs.existsSync(filePath)) {
     fs.unlinkSync(filePath);
   }
 

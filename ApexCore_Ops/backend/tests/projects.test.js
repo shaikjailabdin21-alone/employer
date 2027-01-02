@@ -119,5 +119,19 @@ describe('Project Access, Protected Documents & Membership History', () => {
     const listOwn = await request(app).get('/api/projects').set('Authorization', `Bearer ${emp.token}`);
     assert.equal(listOwn.body.data.projects.length, 1);
     assert.equal((await request(app).get(`/api/projects/${p._id}`).set('Authorization', `Bearer ${other.token}`)).status, 403);
+
+    // Search with regex metacharacters (e.g. C++, [draft]) must NOT throw 500
+    const specialSearch = await request(app)
+      .get('/api/projects?search=' + encodeURIComponent('C++ (v2) [test]'))
+      .set('Authorization', `Bearer ${emp.token}`);
+    assert.equal(specialSearch.status, 200);
+    assert.equal(specialSearch.body.data.projects.length, 0);
+
+    // Search by technology works cleanly
+    const techSearch = await request(app)
+      .get('/api/projects?search=MongoDB')
+      .set('Authorization', `Bearer ${emp.token}`);
+    assert.equal(techSearch.status, 200);
+    assert.equal(techSearch.body.data.projects.length, 1);
   });
 });

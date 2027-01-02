@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo } from 'react';
-import { Plus, FolderKanban, Upload, Download, Trash2, Users, Eye, UserPlus } from 'lucide-react';
+import { useState, useEffect, useMemo, useRef } from 'react';
+import { Plus, FolderKanban, Upload, Download, Trash2, Users, Eye, UserPlus, AlertCircle, Save } from 'lucide-react';
 import { projectService } from '../../services/projectService';
 import { employeeService } from '../../services/employeeService';
 import { teamService } from '../../services/teamService';
@@ -14,6 +14,23 @@ import Modal from '../../components/common/Modal';
 import StepUpModal from '../../components/common/StepUpModal';
 import Loader from '../../components/common/Loader';
 
+const EMPTY_CREATE_FORM = {
+  name: '',
+  code: '',
+  description: '',
+  projectRole: '',
+  purpose: '',
+  technologies: '',
+  githubUrl: '',
+  projectUrl: '',
+  status: 'planning',
+  priority: 'medium',
+  progress: 0,
+  dueDate: '',
+  teamIds: [],
+  ownerIds: [],
+};
+
 export default function Projects() {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
@@ -23,20 +40,28 @@ export default function Projects() {
   const [teams, setTeams] = useState([]);
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
 
   const [createOpen, setCreateOpen] = useState(false);
-  const [form, setForm] = useState({ name: '', code: '', description: '', status: 'planning', priority: 'medium', progress: 0, dueDate: '', teamIds: [], ownerIds: [] });
+  const [creating, setCreating] = useState(false);
+  const [form, setForm] = useState(EMPTY_CREATE_FORM);
 
   const [detail, setDetail] = useState(null);
+  const [editMeta, setEditMeta] = useState(null);
+  const [savingMeta, setSavingMeta] = useState(false);
   const [uploadFile, setUploadFile] = useState(null);
   const [uploadDesc, setUploadDesc] = useState('');
+  const [uploading, setUploading] = useState(false);
   const [newMemberId, setNewMemberId] = useState('');
+  const [addingMember, setAddingMember] = useState(false);
+  const fileInputRef = useRef(null);
   const stepUp = useStepUpAction(addToast);
 
   const load = async () => {
     setLoading(true);
+    setLoadError('');
     try {
       const [projs, tms, emps] = await Promise.all([
         projectService.list(),
@@ -47,7 +72,9 @@ export default function Projects() {
       setTeams(tms);
       setEmployees(emps);
     } catch (err) {
-      addToast(getApiErrorMessage(err), 'error');
+      const msg = getApiErrorMessage(err);
+      setLoadError(msg);
+      addToast(msg, 'error');
     } finally {
       setLoading(false);
     }
@@ -57,10 +84,40 @@ export default function Projects() {
     load();
   }, []);
 
+  const syncEditMeta = (proj) => {
+    setEditMeta({
+      name: proj.name || '',
+      description: proj.description || '',
+      projectRole: proj.projectRole || '',
+      purpose: proj.purpose || '',
+      technologies: Array.isArray(proj.technologies) ? proj.technologies.join(', ') : '',
+      githubUrl: proj.githubUrl || '',
+      projectUrl: proj.projectUrl || '',
+      status: proj.status || 'planning',
+      priority: proj.priority || 'medium',
+      progress: proj.progress ?? 0,
+      dueDate: proj.dueDate ? new Date(proj.dueDate).toISOString().slice(0, 10) : '',
+    });
+  };
+
+  const closeDetail = () => {
+    setDetail(null);
+    setEditMeta(null);
+    setUploadFile(null);
+    setUploadDesc('');
+    setNewMemberId('');
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
   const openDetail = async (projId) => {
     try {
       const data = await projectService.getById(projId);
       setDetail(data);
+      syncEditMeta(data.project);
+      setUploadFile(null);
+      setUploadDesc('');
+      setNewMemberId('');
+      if (fileInputRef.current) fileInputRef.current.value = '';
     } catch (err) {
       addToast(getApiErrorMessage(err), 'error');
     }
@@ -68,52 +125,76 @@ export default function Projects() {
 
   const handleCreate = async (e) => {
     e.preventDefault();
+    setCreating(true);
     try {
-      await projectService.create(form);
+      await projectService.create({
+        ...form,
+        technologies: form.technologies.split(',').map((t) => t.trim()).filter(Boolean),
+      });
       addToast('Project created and assigned members notified.', 'success');
       setCreateOpen(false);
-      setForm({ name: '', code: '', description: '', status: 'planning', priority: 'medium', progress: 0, dueDate: '', teamIds: [], ownerIds: [] });
+      setForm(EMPTY_CREATE_FORM);
       load();
     } catch (err) {
       addToast(getApiErrorMessage(err), 'error');
+    } finally {
+      setCreating(false);
     }
   };
 
-  const handleUpdateMeta = async (patch) => {
+  const handleSaveMeta = async (e) => {
+    e.preventDefault();
+    if (!detail?.project?._id || !editMeta) return;
+    setSavingMeta(true);
     try {
-      await projectService.update(detail.project._id, patch);
+      await projectService.update(detail.project._id, {
+        ...editMeta,
+        progress: Number(editMeta.progress),
+        technologies: editMeta.technologies.split(',').map((t) => t.trim()).filter(Boolean),
+        dueDate: editMeta.dueDate || null,
+      });
       addToast('Project updated.', 'success');
-      openDetail(detail.project._id);
+      await openDetail(detail.project._id);
       load();
     } catch (err) {
       addToast(getApiErrorMessage(err), 'error');
+    } finally {
+      setSavingMeta(false);
     }
   };
 
   const handleAddMember = async (e) => {
     e.preventDefault();
+    if (!newMemberId) return;
+    setAddingMember(true);
     try {
       await projectService.addMember(detail.project._id, newMemberId, 'member');
       addToast('Member added and notified.', 'success');
       setNewMemberId('');
-      openDetail(detail.project._id);
+      await openDetail(detail.project._id);
       load();
     } catch (err) {
       addToast(getApiErrorMessage(err), 'error');
+    } finally {
+      setAddingMember(false);
     }
   };
 
   const handleUpload = async (e) => {
     e.preventDefault();
     if (!uploadFile) return;
+    setUploading(true);
     try {
       await projectService.uploadDocument(detail.project._id, uploadFile, uploadDesc);
       addToast('Protected document uploaded.', 'success');
       setUploadFile(null);
       setUploadDesc('');
-      openDetail(detail.project._id);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      await openDetail(detail.project._id);
     } catch (err) {
       addToast(getApiErrorMessage(err), 'error');
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -128,11 +209,25 @@ export default function Projects() {
     });
   }, [projects, search, statusFilter]);
 
+  const activeMemberIdSet = useMemo(() => {
+    const set = new Set();
+    (detail?.memberships?.active || []).forEach((m) => {
+      if (m.employee?._id) set.add(String(m.employee._id));
+    });
+    return set;
+  }, [detail]);
+
+  const availableEmployees = useMemo(
+    () => employees.filter((e) => !activeMemberIdSet.has(String(e._id))),
+    [employees, activeMemberIdSet]
+  );
+
   const handleRemoveMember = async (empId) => {
+    if (!empId) return;
     try {
       await projectService.removeMember(detail.project._id, empId, 'removed');
       addToast('Member removed from project. History preserved.', 'success');
-      openDetail(detail.project._id);
+      await openDetail(detail.project._id);
       load();
     } catch (err) {
       addToast(getApiErrorMessage(err, 'Unable to remove project member.'), 'error');
@@ -151,7 +246,7 @@ export default function Projects() {
     stepUp.requestStepUp(async (stepUpAuth) => {
       await projectService.deleteDocument(detail.project._id, docId, stepUpAuth);
       addToast('Document removed.', 'success');
-      openDetail(detail.project._id);
+      await openDetail(detail.project._id);
     }, 'delete a protected project document');
   };
 
@@ -191,11 +286,18 @@ export default function Projects() {
           <p className="page-description">Coordinate project teams, preserve historical memberships, and protect confidential project documents.</p>
         </div>
         {isAdmin && (
-          <button type="button" className="btn btn-primary" onClick={() => setCreateOpen(true)}>
+          <button type="button" className="btn btn-primary" onClick={() => { setForm(EMPTY_CREATE_FORM); setCreateOpen(true); }}>
             <Plus size={16} /> New Project
           </button>
         )}
       </div>
+
+      {loadError && (
+        <div className="alert alert-error" style={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><AlertCircle size={16} /> {loadError}</span>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={load}>Retry</button>
+        </div>
+      )}
 
       <div className="glass-card">
         <FilterToolbar
@@ -222,14 +324,24 @@ export default function Projects() {
           countLabel={`${filteredProjects.length} project${filteredProjects.length === 1 ? '' : 's'}`}
         />
 
-        {loading ? <Loader label="Loading projects..." /> : <DataTable columns={columns} data={filteredProjects} emptyTitle="No projects found" />}
+        {loading ? (
+          <Loader label="Loading projects..." />
+        ) : loadError && projects.length === 0 ? (
+          <div className="empty-state">
+            <AlertCircle size={34} color="#fb7185" opacity={0.7} />
+            <div style={{ fontWeight: 600 }}>Could not load projects</div>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={load}>Try Again</button>
+          </div>
+        ) : (
+          <DataTable columns={columns} data={filteredProjects} emptyTitle="No projects found" />
+        )}
       </div>
 
       {/* Create Project */}
       <Modal isOpen={createOpen} onClose={() => setCreateOpen(false)} title="Create Project" size="lg">
         <form onSubmit={handleCreate} className="form-grid">
-          <div className="form-group"><label className="form-label">Project Name *</label><input className="form-control" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-          <div className="form-group"><label className="form-label">Project Code *</label><input className="form-control mono" required placeholder="PRJ-CORE" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} /></div>
+          <div className="form-group"><label className="form-label">Project Name *</label><input className="form-control" required minLength={2} maxLength={120} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+          <div className="form-group"><label className="form-label">Project Code *</label><input className="form-control mono" required minLength={2} maxLength={30} placeholder="PRJ-CORE" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} /></div>
           <div className="form-group">
             <label className="form-label">Status</label>
             <select className="form-control" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
@@ -244,6 +356,9 @@ export default function Projects() {
           </div>
           <div className="form-group"><label className="form-label">Due Date</label><input type="date" className="form-control" value={form.dueDate} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} /></div>
           <div className="form-group"><label className="form-label">Initial Progress (%)</label><input type="number" min={0} max={100} className="form-control" value={form.progress} onChange={(e) => setForm({ ...form, progress: Number(e.target.value) })} /></div>
+          <div className="form-group"><label className="form-label">Role</label><input className="form-control" placeholder="Optional" value={form.projectRole} onChange={(e) => setForm({ ...form, projectRole: e.target.value })} /></div>
+          <div className="form-group"><label className="form-label">Technologies (comma separated)</label><input className="form-control" placeholder="React, Node.js, MongoDB" value={form.technologies} onChange={(e) => setForm({ ...form, technologies: e.target.value })} /></div>
+          <div className="form-group span-2"><label className="form-label">Purpose</label><input className="form-control" placeholder="Optional" value={form.purpose} onChange={(e) => setForm({ ...form, purpose: e.target.value })} /></div>
           <div className="form-group">
             <label className="form-label">Assign Teams (Ctrl/Cmd multi-select)</label>
             <select multiple className="form-control" style={{ minHeight: 90 }} value={form.teamIds} onChange={(e) => setForm({ ...form, teamIds: Array.from(e.target.selectedOptions, (o) => o.value) })}>
@@ -256,62 +371,77 @@ export default function Projects() {
               {employees.map((emp) => <option key={emp._id} value={emp._id}>{emp.fullName} ({emp.employeeId})</option>)}
             </select>
           </div>
+          <div className="form-group"><label className="form-label">GitHub URL</label><input type="url" className="form-control" placeholder="https://github.com/..." value={form.githubUrl} onChange={(e) => setForm({ ...form, githubUrl: e.target.value })} /></div>
+          <div className="form-group"><label className="form-label">Project URL</label><input type="url" className="form-control" placeholder="https://..." value={form.projectUrl} onChange={(e) => setForm({ ...form, projectUrl: e.target.value })} /></div>
           <div className="form-group span-2"><label className="form-label">Description</label><textarea className="form-control" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
           <div className="form-group span-2" style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 10 }}>
-            <button type="button" className="btn btn-ghost" onClick={() => setCreateOpen(false)}>Cancel</button>
-            <button type="submit" className="btn btn-primary">Create Project</button>
+            <button type="button" className="btn btn-ghost" onClick={() => setCreateOpen(false)} disabled={creating}>Cancel</button>
+            <button type="submit" className="btn btn-primary" disabled={creating}>{creating ? 'Creating...' : 'Create Project'}</button>
           </div>
         </form>
       </Modal>
 
       {/* Project Detail & Protected Documents */}
-      <Modal isOpen={Boolean(detail)} onClose={() => setDetail(null)} title={`${detail?.project?.name || ''} (${detail?.project?.code || ''})`} size="lg" icon={<FolderKanban size={18} color="#22d3ee" />}>
+      <Modal isOpen={Boolean(detail)} onClose={closeDetail} title={`${detail?.project?.name || ''} (${detail?.project?.code || ''})`} size="lg" icon={<FolderKanban size={18} color="#22d3ee" />}>
         {detail && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{detail.project.description || 'No description provided.'}</p>
-
-            {(detail.project.projectRole || detail.project.purpose || detail.project.technologies?.length > 0 || detail.project.githubUrl || detail.project.projectUrl) && (
-              <div className="activity-item" style={{ flexDirection: 'column', gap: 8 }}>
-                {detail.project.projectRole && <div><span className="form-hint">Role: </span><strong>{detail.project.projectRole}</strong></div>}
-                {detail.project.purpose && <div><span className="form-hint">Purpose: </span>{detail.project.purpose}</div>}
-                {detail.project.technologies?.length > 0 && (
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                    {detail.project.technologies.map((tech, idx) => (
-                      <span key={idx} className="badge badge-info" style={{ textTransform: 'none' }}>{tech}</span>
-                    ))}
+            {!isAdmin && (
+              <>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{detail.project.description || 'No description provided.'}</p>
+                {(detail.project.projectRole || detail.project.purpose || detail.project.technologies?.length > 0 || detail.project.githubUrl || detail.project.projectUrl) && (
+                  <div className="activity-item" style={{ flexDirection: 'column', gap: 8 }}>
+                    {detail.project.projectRole && <div><span className="form-hint">Role: </span><strong>{detail.project.projectRole}</strong></div>}
+                    {detail.project.purpose && <div><span className="form-hint">Purpose: </span>{detail.project.purpose}</div>}
+                    {detail.project.technologies?.length > 0 && (
+                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                        {detail.project.technologies.map((tech, idx) => (
+                          <span key={idx} className="badge badge-info" style={{ textTransform: 'none' }}>{tech}</span>
+                        ))}
+                      </div>
+                    )}
+                    {(detail.project.githubUrl || detail.project.projectUrl) && (
+                      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                        {detail.project.githubUrl && <a href={detail.project.githubUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent-cyan)', fontSize: '0.84rem' }}>GitHub: {detail.project.githubUrl}</a>}
+                        {detail.project.projectUrl && <a href={detail.project.projectUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#c084fc', fontSize: '0.84rem' }}>Live URL: {detail.project.projectUrl}</a>}
+                      </div>
+                    )}
                   </div>
                 )}
-                {(detail.project.githubUrl || detail.project.projectUrl) && (
-                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                    {detail.project.githubUrl && <a href={detail.project.githubUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent-cyan)', fontSize: '0.84rem' }}>GitHub: {detail.project.githubUrl}</a>}
-                    {detail.project.projectUrl && <a href={detail.project.projectUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#c084fc', fontSize: '0.84rem' }}>Live URL: {detail.project.projectUrl}</a>}
-                  </div>
-                )}
-              </div>
+              </>
             )}
 
-            {isAdmin && (
-              <div className="form-grid">
+            {isAdmin && editMeta && (
+              <form onSubmit={handleSaveMeta} className="form-grid">
+                <div className="form-group"><label className="form-label">Project Name *</label><input className="form-control" required value={editMeta.name} onChange={(e) => setEditMeta({ ...editMeta, name: e.target.value })} /></div>
+                <div className="form-group"><label className="form-label">Role</label><input className="form-control" value={editMeta.projectRole} onChange={(e) => setEditMeta({ ...editMeta, projectRole: e.target.value })} /></div>
                 <div className="form-group">
                   <label className="form-label">Status</label>
-                  <select className="form-control" value={detail.project.status} onChange={(e) => handleUpdateMeta({ status: e.target.value })}>
+                  <select className="form-control" value={editMeta.status} onChange={(e) => setEditMeta({ ...editMeta, status: e.target.value })}>
                     <option value="planning">Planning</option><option value="active">Active</option><option value="on_hold">On Hold</option><option value="completed">Completed</option><option value="archived">Archived</option>
                   </select>
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Progress ({detail.project.progress}%)</label>
-                  <input
-                    type="range"
-                    min={0}
-                    max={100}
-                    value={detail.project.progress}
-                    onChange={(e) => setDetail({ ...detail, project: { ...detail.project, progress: Number(e.target.value) } })}
-                    onMouseUp={(e) => handleUpdateMeta({ progress: Number(e.target.value) })}
-                    onTouchEnd={(e) => handleUpdateMeta({ progress: Number(e.target.value) })}
-                    onKeyUp={(e) => handleUpdateMeta({ progress: Number(e.target.value) })}
-                  />
+                  <label className="form-label">Priority</label>
+                  <select className="form-control" value={editMeta.priority} onChange={(e) => setEditMeta({ ...editMeta, priority: e.target.value })}>
+                    <option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="critical">Critical</option>
+                  </select>
                 </div>
-              </div>
+                <div className="form-group"><label className="form-label">Due Date</label><input type="date" className="form-control" value={editMeta.dueDate} onChange={(e) => setEditMeta({ ...editMeta, dueDate: e.target.value })} /></div>
+                <div className="form-group">
+                  <label className="form-label">Progress ({editMeta.progress}%)</label>
+                  <input type="range" min={0} max={100} value={editMeta.progress} onChange={(e) => setEditMeta({ ...editMeta, progress: Number(e.target.value) })} />
+                </div>
+                <div className="form-group span-2"><label className="form-label">Purpose</label><input className="form-control" value={editMeta.purpose} onChange={(e) => setEditMeta({ ...editMeta, purpose: e.target.value })} /></div>
+                <div className="form-group span-2"><label className="form-label">Technologies (comma separated)</label><input className="form-control" value={editMeta.technologies} onChange={(e) => setEditMeta({ ...editMeta, technologies: e.target.value })} /></div>
+                <div className="form-group"><label className="form-label">GitHub URL</label><input type="url" className="form-control" value={editMeta.githubUrl} onChange={(e) => setEditMeta({ ...editMeta, githubUrl: e.target.value })} /></div>
+                <div className="form-group"><label className="form-label">Project URL</label><input type="url" className="form-control" value={editMeta.projectUrl} onChange={(e) => setEditMeta({ ...editMeta, projectUrl: e.target.value })} /></div>
+                <div className="form-group span-2"><label className="form-label">Description</label><textarea className="form-control" rows={2} value={editMeta.description} onChange={(e) => setEditMeta({ ...editMeta, description: e.target.value })} /></div>
+                <div className="form-group span-2" style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
+                  <button type="submit" className="btn btn-primary btn-sm" disabled={savingMeta}>
+                    <Save size={14} /> {savingMeta ? 'Saving...' : 'Save Changes'}
+                  </button>
+                </div>
+              </form>
             )}
 
             <div>
@@ -321,8 +451,8 @@ export default function Projects() {
               <div className="activity-list">
                 {detail.memberships.active.map((m) => (
                   <div key={m._id} className="activity-item">
-                    <span>{m.employee?.fullName} <span className="form-hint">({m.employee?.employeeId} · {m.roleInProject})</span></span>
-                    {isAdmin && (
+                    <span>{m.employee?.fullName || 'Unknown Employee'} <span className="form-hint">({m.employee?.employeeId || '—'} · {m.roleInProject})</span></span>
+                    {isAdmin && m.employee?._id && (
                       <button type="button" className="btn btn-ghost btn-sm" onClick={() => handleRemoveMember(m.employee._id)}>
                         Remove
                       </button>
@@ -333,10 +463,12 @@ export default function Projects() {
               {isAdmin && (
                 <form onSubmit={handleAddMember} style={{ display: 'flex', gap: 8, marginTop: 10 }}>
                   <select className="form-control" required value={newMemberId} onChange={(e) => setNewMemberId(e.target.value)}>
-                    <option value="">Add active employee...</option>
-                    {employees.map((e) => <option key={e._id} value={e._id}>{e.fullName} ({e.employeeId})</option>)}
+                    <option value="">{availableEmployees.length > 0 ? 'Add active employee...' : 'All active employees assigned'}</option>
+                    {availableEmployees.map((e) => <option key={e._id} value={e._id}>{e.fullName} ({e.employeeId})</option>)}
                   </select>
-                  <button type="submit" className="btn btn-secondary"><UserPlus size={15} /> Add</button>
+                  <button type="submit" className="btn btn-secondary" disabled={addingMember || !newMemberId}>
+                    <UserPlus size={15} /> {addingMember ? 'Adding...' : 'Add'}
+                  </button>
                 </form>
               )}
               {detail.memberships.historical.length > 0 && (
@@ -374,9 +506,11 @@ export default function Projects() {
               )}
               {isAdmin && (
                 <form onSubmit={handleUpload} style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
-                  <input type="file" className="form-control" style={{ flex: 1 }} onChange={(e) => setUploadFile(e.target.files?.[0] || null)} required />
+                  <input ref={fileInputRef} type="file" className="form-control" style={{ flex: 1 }} onChange={(e) => setUploadFile(e.target.files?.[0] || null)} required />
                   <input className="form-control" style={{ flex: 1 }} placeholder="Description (optional)" value={uploadDesc} onChange={(e) => setUploadDesc(e.target.value)} />
-                  <button type="submit" className="btn btn-primary"><Upload size={15} /> Upload</button>
+                  <button type="submit" className="btn btn-primary" disabled={uploading || !uploadFile}>
+                    <Upload size={15} /> {uploading ? 'Uploading...' : 'Upload'}
+                  </button>
                 </form>
               )}
             </div>
