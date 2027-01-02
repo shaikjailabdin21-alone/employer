@@ -65,7 +65,7 @@ export default function Register() {
           </div>
           <h2 style={{ fontSize: '1.55rem', fontWeight: 800, marginTop: 4 }}>Create Account</h2>
           <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: 4 }}>
-            Register your Records Ops account to enter your dashboard immediately.
+            Register your FULLNESS LABS RECORDS account to enter your dashboard immediately.
           </p>
         </div>
 

@@ -40,7 +40,7 @@ export default function Login() {
           <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.14em', color: 'var(--accent-cyan)', textTransform: 'uppercase' }}>
             Secure Portal Access
           </div>
-          <h2 style={{ fontSize: '1.6rem', fontWeight: 800, marginTop: 4 }}>Sign In to Records Ops</h2>
+          <h2 style={{ fontSize: '1.6rem', fontWeight: 800, marginTop: 4 }}>Sign In to FULLNESS LABS RECORDS</h2>
           <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginTop: 4 }}>
             Enter your email and password to access your role workspace.
           </p>

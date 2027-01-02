@@ -185,7 +185,7 @@ const register = asyncHandler(async (req, res) => {
 
   return sendSuccess(res, {
     statusCode: 201,
-    message: 'Account created successfully. Welcome to Records Ops!',
+    message: 'Account created successfully. Welcome to FULLNESS LABS RECORDS!',
     data: {
       user: user.toJSON(),
       employee: populatedEmployee,

@@ -176,7 +176,7 @@ const approveRegistration = asyncHandler(async (req, res) => {
     recipientId: user._id,
     category: 'registration',
     title: 'Account Approved',
-    message: `Welcome to FULLNESS LABS! Your Employee ID is ${normalizedEmpId}.`,
+    message: `Welcome to FULLNESS LABS RECORDS! Your Employee ID is ${normalizedEmpId}.`,
     targetType: 'employee',
     targetId: String(employee._id),
     link: '/profile',

@@ -85,7 +85,7 @@ async function seedOwner() {
   });
 
   console.log('====================================================');
-  console.log('  FULLNESS LABS – Records Ops Owner Bootstrapped');
+  console.log('  FULLNESS LABS RECORDS Owner Bootstrapped');
   console.log(`  Email            : ${email}`);
   console.log(`  Username         : ${username}`);
   if (generatedLogin) {

@@ -6,12 +6,12 @@ export default function AuthLayout({ children }) {
       <div className="auth-showcase">
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 44 }}>
-            <div className="brand-mark" style={{ width: 48, height: 48, borderRadius: 13 }}>
-              <img src="/logo.png" alt="Records" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+            <div className="brand-mark" style={{ width: 52, height: 52 }}>
+              <img src="/logo.png" alt="FULLNESS LABS RECORDS" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
             </div>
             <div>
               <div className="brand-org" style={{ fontSize: '0.72rem' }}>FULLNESS LABS</div>
-              <div className="brand-name" style={{ fontSize: '1.35rem' }}>Records Ops</div>
+              <div className="brand-name" style={{ fontSize: '1.35rem' }}>RECORDS</div>
             </div>
           </div>
 
@@ -59,11 +59,22 @@ export default function AuthLayout({ children }) {
         </div>
 
         <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-          © {new Date().getFullYear()} FULLNESS LABS. Protected Enterprise Portal.
+          © {new Date().getFullYear()} FULLNESS LABS RECORDS. Protected Enterprise Portal.
         </div>
       </div>
 
-      <div className="auth-panel">{children}</div>
+      <div className="auth-panel">
+        <div className="auth-mobile-brand">
+          <div className="brand-mark" style={{ width: 44, height: 44 }}>
+            <img src="/logo.png" alt="FULLNESS LABS RECORDS" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+          </div>
+          <div>
+            <div className="brand-org">FULLNESS LABS</div>
+            <div className="brand-name" style={{ fontSize: '1.15rem' }}>RECORDS</div>
+          </div>
+        </div>
+        {children}
+      </div>
     </div>
   );
 }

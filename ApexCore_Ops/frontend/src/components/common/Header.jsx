@@ -37,6 +37,15 @@ export default function Header({ onMenuToggle }) {
           <Menu size={20} />
         </button>
 
+        <Link to="/" className="mobile-header-brand" aria-label="FULLNESS LABS RECORDS">
+          <div className="brand-mark" style={{ width: 34, height: 34 }}>
+            <img src="/logo.png" alt="FULLNESS LABS RECORDS" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+          </div>
+          <span style={{ fontSize: '0.82rem', fontWeight: 700, letterSpacing: '0.06em', whiteSpace: 'nowrap' }}>
+            FULLNESS LABS
+          </span>
+        </Link>
+
         <form onSubmit={handleSearch} className="search-box global-search">
           <Search size={16} />
           <input

@@ -94,7 +94,7 @@ async function createBackup({ actor = null, triggerType = 'manual', notes = '', 
 
   const plaintextPayload = serializeDocs({
     schemaVersion: '1.0',
-    app: 'FULLNESS LABS – Records Ops',
+    app: 'FULLNESS LABS RECORDS',
     createdAt: new Date().toISOString(),
     collections: BACKUP_MODELS.map((m) => m.name),
     data: snapshot,

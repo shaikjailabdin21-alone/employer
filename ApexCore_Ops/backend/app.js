@@ -65,7 +65,7 @@ function sendApiIndex(_req, res) {
   const dbReady = mongoose.connection.readyState === 1;
   res.status(200).json({
     success: true,
-    service: 'FULLNESS LABS – Records Ops API',
+    service: 'FULLNESS LABS RECORDS API',
     tagline: 'One Platform. Complete Control.',
     status: 'running',
     database: dbReady ? 'connected' : 'disconnected',
@@ -102,7 +102,7 @@ app.get('/api/health', (_req, res) => {
   const dbReady = mongoose.connection.readyState === 1;
   res.status(dbReady ? 200 : 503).json({
     success: dbReady,
-    service: 'FULLNESS LABS – Records Ops API',
+    service: 'FULLNESS LABS RECORDS API',
     tagline: 'One Platform. Complete Control.',
     database: dbReady ? 'connected' : 'disconnected',
     timestamp: new Date().toISOString(),

@@ -162,7 +162,7 @@ export default function AdminDashboard() {
     <div className="fade-in">
       <div className="welcome-banner">
         <div>
-          <div className="welcome-kicker">Administrator Command Center · FULLNESS LABS</div>
+          <div className="welcome-kicker">Administrator Command Center · FULLNESS LABS RECORDS</div>
           <h1 className="welcome-title">Welcome back, {user?.name}</h1>
           <p className="welcome-sub">
             Live company overview from MongoDB: total working members &amp; employees, role-wise completed projects,

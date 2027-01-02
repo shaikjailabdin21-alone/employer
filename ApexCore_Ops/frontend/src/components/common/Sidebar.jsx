@@ -86,13 +86,13 @@ export default function Sidebar({ isOpen, onClose, collapsed = false, onToggleCo
         aria-label="Primary navigation"
       >
         <div className="sidebar-brand">
-          <div className="brand-mark" title="FULLNESS LABS – Records Ops">
-            <img src="/logo.png" alt="Records" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+          <div className="brand-mark" title="FULLNESS LABS RECORDS">
+            <img src="/logo.png" alt="FULLNESS LABS RECORDS" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
           </div>
           {!collapsed && (
             <div style={{ minWidth: 0, flex: 1 }}>
               <div className="brand-org">FULLNESS LABS</div>
-              <div className="brand-name">Records Ops</div>
+              <div className="brand-name">RECORDS</div>
             </div>
           )}
           <button

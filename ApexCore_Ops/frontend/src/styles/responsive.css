@@ -15,6 +15,17 @@
   .auth-showcase {
     display: none;
   }
+  .auth-panel {
+    flex-direction: column;
+    gap: 22px;
+    padding: 28px 18px;
+  }
+  .auth-mobile-brand {
+    display: flex;
+  }
+  .mobile-header-brand {
+    display: inline-flex;
+  }
   .sidebar {
     transform: translateX(-100%);
     width: var(--sidebar-width) !important;
@@ -82,5 +93,11 @@
   .toolbar-group .form-control {
     width: 100% !important;
     min-width: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .mobile-header-brand span {
+    display: none;
   }
 }
